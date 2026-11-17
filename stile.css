@@ -62,12 +62,14 @@ h3 { font-size:19px; margin-bottom:6px; letter-spacing:-.01em; }
 /* ---------- cards / services ---------- */
 .grid4 { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
 .grid3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; }
+.grid5 { grid-template-columns:repeat(auto-fit, minmax(196px, 1fr)); }
+.prezzi .grid3 { grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); }
 .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; transition:transform .15s, border-color .15s, background .15s; }
 .card:hover { transform:translateY(-3px); border-color:#36475d; background:var(--panel2); }
 .card p { color:var(--muted); font-size:15px; }
 .ic { width:46px; height:46px; border-radius:12px; margin-bottom:14px; box-shadow: inset -5px -5px 0 rgba(0,0,0,.25), inset 5px 5px 0 rgba(255,255,255,.18); }
 .b{background:linear-gradient(135deg,#b9d4ff,var(--blue) 55%,#3a6cc0)} .g{background:linear-gradient(135deg,#8fe3b1,var(--green) 55%,#2f8f58)}
-.y{background:linear-gradient(135deg,#a8ecf6,#22d3ee 55%,#0e8aa0)} .s{background:linear-gradient(135deg,#c9ced6,#8d96a3 55%,#5d6571)}
+.y{background:linear-gradient(135deg,#a8ecf6,#22d3ee 55%,#0e8aa0)} .v{background:linear-gradient(135deg,#ffc2c2,var(--red) 55%,#b84646)}.s{background:linear-gradient(135deg,#c9ced6,#8d96a3 55%,#5d6571)}
 
 /* ---------- showcase (esempio sito) ---------- */
 .showcase { display:grid; grid-template-columns:1.25fr 1fr; gap:34px; align-items:center;
