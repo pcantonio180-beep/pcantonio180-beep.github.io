@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cruciverba a tema</title>
+<meta name="description" content="Cruciverba a tema in italiano: si sceglie un argomento (per ora il rap italiano: Marracash, Guè, Artie 5ive, Shiva, Geolier, Kid Yugi, Sfera Ebbasta e la scena) e si giocano i suoi livelli, con i progressi salvati.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Stessa famiglia del Cruciverba infinito: maiolica cobalto, smalto bianco, giallo limone.
+   In più: pagina degli argomenti (schede smaltate) e pagina dei livelli. */
+:root{--cob:#1a45a6;--cob2:#0f2c74;--cob3:#2d5fca;--smalto:#fbfaf4;--ink:#13203f;--lim:#ffcf33;--lim2:#fff0a8;--verde:#2e9e5b;--rosso:#d42a40;--txt:#f3f6ff;--muted:#bccbf2;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#123a8f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Crect width='76' height='76' fill='%23123a8f'/%3E%3Cg fill='none' stroke='%231c4aaa' stroke-width='2'%3E%3Cpath d='M38 8c9 10 9 20 0 30c-9-10-9-20 0-30zM38 68c9-10 9-20 0-30c-9 10-9 20 0 30zM8 38c10-9 20-9 30 0c-10 9-20 9-30 0zM68 38c-10-9-20-9-30 0c10 9 20 9 30 0z'/%3E%3Ccircle cx='38' cy='38' r='5'/%3E%3Cpath d='M0 12A12 12 0 0 0 12 0M64 0a12 12 0 0 0 12 12M76 64a12 12 0 0 0-12 12M12 76A12 12 0 0 0 0 64'/%3E%3C/g%3E%3C/svg%3E");color:var(--txt);font:16px/1.4 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
+.screen{display:none;height:100%}
+.screen.on{display:flex}
+
+/* pagine con le schede (argomenti, livelli) */
+.pagina{flex-direction:column;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.colonna{width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hero{display:flex;align-items:center;gap:14px;padding:10px 2px 4px}
+.hero .logo{width:58px;height:58px;flex:none;border-radius:14px;background:var(--smalto);display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;box-shadow:0 0 0 4px var(--lim),0 10px 22px rgba(3,12,40,.45)}
+.hero .logo i{background:#0c1222;border-radius:2px}.hero .logo i.b{background:#fff;box-shadow:inset 0 0 0 1px #c8cede}.hero .logo i.y{background:var(--lim)}
+.hero h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.hero p{margin:3px 0 0;color:var(--muted);font-size:15px;font-weight:500}
+.gruppo{margin:10px 2px -4px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lim)}
+.scheda{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;background:var(--smalto);color:var(--ink);border:0;border-radius:18px;padding:14px 16px;box-shadow:0 8px 20px rgba(3,12,40,.32),0 3px 0 #b9b4a2}
+.scheda:not(:disabled):hover{transform:translateY(-1px)}
+.scheda:not(:disabled):active{transform:translateY(2px);box-shadow:0 4px 10px rgba(3,12,40,.3),0 1px 0 #b9b4a2}
+.scheda:disabled{cursor:default;background:#dfe5f3;box-shadow:none;color:#4b5a80}
+.scheda .ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:var(--k);color:#fff}
+.scheda .ico svg{width:30px;height:30px}
+.scheda:disabled .ico{background:#9aa6c4}
+.scheda b{display:block;font-size:19px;font-weight:800;line-height:1.15}
+.scheda small{display:block;font-size:14px;color:#4b5a80;font-weight:500;margin-top:2px}
+.scheda .dx{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-weight:700;font-size:15px;white-space:nowrap}
+.scheda .dx .st{display:flex;align-items:center;gap:4px}
+.scheda .dx svg{width:18px;height:18px}
+.barra{width:86px;height:7px;border-radius:9px;background:#e1e5f0;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde);border-radius:9px}
+.presto{font-size:13px;font-weight:700;background:#fff;color:#4b5a80;border-radius:999px;padding:3px 10px}
+.nota{color:var(--muted);font-size:14px;text-align:center;margin:6px 0 0}
+.testa{display:flex;align-items:center;gap:10px;padding:4px 2px 2px;flex-wrap:wrap}
+.testa h2{margin:0 auto 0 0;font-size:24px;font-weight:800;line-height:1.1}
+.testa h2 small{display:block;font-size:14px;color:var(--muted);font-weight:500}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lv{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--smalto);color:var(--ink);border:0;border-radius:18px;padding:14px 14px 12px;box-shadow:0 8px 20px rgba(3,12,40,.32),0 3px 0 #b9b4a2;min-height:150px}
+.lv:active{transform:translateY(2px)}
+.lv .num{font-size:40px;font-weight:800;line-height:1;color:var(--cob)}
+.lv .num small{font-size:15px;font-weight:600;color:#4b5a80;margin-left:4px}
+.lv .stelle{display:flex;gap:3px;margin-top:auto}.lv .stelle svg{width:24px;height:24px}
+.stato{font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e9edf8;color:#4b5a80}
+.stato.ok{background:#d9f3e2;color:#1d6b3e}.stato.va{background:var(--lim2);color:#6b5300}
+
+/* gioco (come il Cruciverba infinito) */
+.app{height:100%;width:100%;max-width:1240px;margin:0 auto;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:10px;padding:10px 2px 8px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em;margin-right:auto;line-height:1.05}
+.brand small{display:block;font-weight:500;font-size:13px;color:var(--muted);letter-spacing:0}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(8,26,74,.55);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip svg{width:17px;height:17px}
+.btn{background:rgba(8,26,74,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-weight:600;font-size:15px;min-height:38px}
+.btn:hover{background:rgba(8,26,74,.8)}
+.btn.back{display:flex;align-items:center;gap:4px;padding-left:10px}.btn.back svg{width:18px;height:18px}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:20px}
+.play{display:flex;flex-direction:column;gap:10px;min-height:0}
+.stage{flex:1;min-height:150px;position:relative}
+.wrap{position:absolute;inset:0;overflow:auto;display:flex;padding:2px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5f86e0 transparent}
+.zoom{position:absolute;right:6px;bottom:6px;display:flex;gap:6px;z-index:2}
+.zoom[hidden]{display:none}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(8,26,74,.88);font-size:26px;font-weight:700;line-height:1;box-shadow:0 6px 14px rgba(3,12,40,.4)}
+.board.tiny .n{display:none}
+.board{margin:auto;display:grid;gap:1px;background:#0c1222;border:3px solid #0c1222;box-shadow:0 0 0 5px var(--smalto),0 18px 36px rgba(3,12,40,.5)}
+.cell{position:relative;width:var(--c);height:var(--c);background:#fff;display:grid;place-items:center;cursor:pointer;user-select:none}
+.cell.x{background:#0c1222;cursor:default}
+.cell .n{position:absolute;top:1px;left:2px;font-size:max(8px,calc(var(--c)*.27));font-weight:600;color:#3d4a6b;line-height:1}
+.cell .l{font-size:calc(var(--c)*.58);font-weight:700;color:var(--ink);line-height:1;margin-top:calc(var(--c)*.1)}
+.cell.w{background:var(--lim2)}
+.cell.cur{background:var(--lim);box-shadow:inset 0 0 0 2px #c79500}
+.cell.rev .l{color:var(--cob)}
+.cell.bad .l{color:var(--rosso)}
+.cell.bad::after{content:"";position:absolute;left:18%;right:18%;bottom:12%;height:2px;background:var(--rosso);border-radius:2px}
+.board.win .cell:not(.x){background:#d9f3e2}
+.board.win.anim .cell:not(.x){animation:pop .5s ease both}
+@keyframes pop{40%{transform:scale(1.08)}}
+.clue{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;background:var(--smalto);color:var(--ink);border-radius:14px;padding:8px;box-shadow:0 8px 20px rgba(3,12,40,.3)}
+.clue button.arr{width:44px;height:44px;border-radius:10px;border:0;background:var(--cob);color:#fff;display:grid;place-items:center}
+.clue button.arr svg{width:20px;height:20px}
+.clue .txt{cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.meta{font-size:13px;font-weight:600;color:#4b5a80;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:999px;background:#e9edf8;color:var(--ink);font-weight:600}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--k,#2d5fca)}
+.ctext{font-size:17px;font-weight:600;line-height:1.25}
+.hints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hint{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:var(--cob3);font-weight:600;font-size:15px;box-shadow:0 3px 0 #0b2a70}
+.hint:active{transform:translateY(2px);box-shadow:0 1px 0 #0b2a70}
+.hint svg{width:18px;height:18px;flex:none}
+.kb{display:grid;gap:6px;padding-bottom:4px}
+.kb .r{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1 1 0;max-width:48px;height:clamp(42px,6.2vh,54px);border:0;border-radius:9px;background:var(--smalto);color:var(--ink);font-weight:700;font-size:19px;box-shadow:0 3px 0 #b9b4a2}
+.kb button:active{transform:translateY(2px);box-shadow:0 1px 0 #b9b4a2;background:var(--lim)}
+.kb button.del{flex:1.6 1 0;max-width:76px;background:#dfe6f7;display:grid;place-items:center}
+.kb button.del svg{width:24px;height:24px}
+.side{display:none;min-height:0;flex-direction:column;gap:12px}
+.lists{flex:1;min-height:0;overflow:auto;background:rgba(6,22,64,.62);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
+.lists h3{margin:4px 0 6px;font-size:17px;font-weight:700;color:var(--lim)}
+.lists ol{list-style:none;margin:0 0 14px;padding:0}
+.lists li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:15px;line-height:1.3}
+.lists li b{font-weight:700;color:var(--muted)}
+.lists li:hover{background:rgba(255,255,255,.07)}
+.lists li.on{background:var(--lim);color:var(--ink)}
+.lists li.on b{color:var(--ink)}
+.lists li.ok{opacity:.55}
+.lists li .q{font-size:13px;color:var(--muted)}
+.lists li.on .q{color:#5b4a00}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .2s;max-width:92%;text-align:center;z-index:3}
+.toast.on{opacity:1}
+.sheet{position:fixed;inset:0;background:rgba(4,14,44,.72);display:none;z-index:10;padding:max(16px,env(safe-area-inset-top,0px)) 12px 12px}
+.sheet.on{display:flex;flex-direction:column;align-items:center}
+.sheet .box{width:min(560px,100%);flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.sheet .head{display:flex;align-items:center;gap:10px}
+.sheet .head b{font-size:20px;margin-right:auto}
+.win{position:fixed;inset:0;background:rgba(4,14,44,.74);display:none;place-items:center;z-index:20;padding:16px}
+.win.on{display:grid}
+.card{width:min(400px,100%);background:var(--smalto);color:var(--ink);border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);border:6px solid var(--lim)}
+.card h2{margin:0 0 4px;font-size:32px;line-height:1.05;letter-spacing:-.02em}
+.card p{margin:4px 0;color:#46557c;font-size:16px}
+.stars{display:flex;justify-content:center;gap:10px;margin:14px 0 10px}
+.stars svg{width:58px;height:58px}
+.stars svg.on{animation:star .45s cubic-bezier(.3,1.6,.5,1) both}
+.stars svg:nth-child(2){animation-delay:.15s}
+.stars svg:nth-child(3){animation-delay:.3s}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.go{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--cob);color:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 0 #0b2a70}
+.go2{margin-top:10px;width:100%;min-height:46px;border:2px solid var(--cob);border-radius:14px;background:transparent;color:var(--cob);font-weight:700;font-size:17px}
+@media (min-width:900px){
+.main{grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr)}
+.side{display:flex}
+.only-phone{display:none}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.kb{display:none}}
+@media (max-width:520px){#gioco .brand{display:none}#lvl{margin-right:auto;font-size:16px;font-weight:700}.top{gap:7px}.chip{padding:5px 10px;font-size:14px}.btn{padding:6px 11px;font-size:14px}.ctext{font-size:16px}.hero h1{font-size:26px}.scheda{grid-template-columns:46px minmax(0,1fr);}.scheda .ico{width:46px;height:46px}.scheda .dx{grid-column:2;align-items:flex-start;flex-direction:row;align-items:center}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen pagina on" id="home">
+  <div class="colonna">
+    <header class="hero">
+      <div class="logo" aria-hidden="true"><i class="b"></i><i class="y"></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i></i></div>
+      <div><h1>Cruciverba a tema</h1><p>Scegli un argomento e gioca i suoi livelli</p></div>
+    </header>
+    <div id="argomenti" class="colonna"></div>
+    <p class="nota" id="notaSalva">I progressi restano salvati su questo dispositivo.</p>
+  </div>
+</section>
+
+<section class="screen pagina" id="livelli">
+  <div class="colonna">
+    <div class="testa">
+      <button class="btn back" id="toHome"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Argomenti</button>
+    </div>
+    <div class="testa"><h2 id="lvTitolo">Rap italiano<small>Musica</small></h2><div class="chip" title="Stelle"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#ffcf33"/></svg><span id="lvStelle">0</span></div></div>
+    <div class="lvgrid" id="lvgrid"></div>
+    <p class="nota">Ogni livello si può riprendere da dove l'hai lasciato. Senza aiuti prendi tre stelle.</p>
+  </div>
+</section>
+
+<section class="screen app" id="gioco">
+  <header class="top">
+    <button class="btn back" id="toLivelli" aria-label="Torna ai livelli"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Livelli</button>
+    <div class="brand" id="brand">Rap italiano<small>cruciverba a tema</small></div>
+    <div class="chip" id="lvl">Livello 1</div>
+    <div class="chip" id="tim">0:00</div>
+    <button class="btn only-phone" id="openList">Definizioni</button>
+  </header>
+  <div class="main">
+    <section class="play">
+      <div class="stage">
+        <div class="wrap" id="wrap"><div class="board" id="board"></div></div>
+        <div class="zoom" id="zoom" hidden><button id="zOut" aria-label="Rimpicciolisci lo schema">−</button><button id="zIn" aria-label="Ingrandisci lo schema">+</button></div>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+      <div class="clue">
+        <button class="arr" id="prev" aria-label="Definizione precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="txt" id="clueTxt" title="Tocca per cambiare verso"><div class="meta" id="clueMeta"></div><div class="ctext" id="clueText"></div></div>
+        <button class="arr" id="next" aria-label="Definizione successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="hints">
+        <button class="hint" id="hLetter"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Lettera</button>
+        <button class="hint" id="hWord"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Parola</button>
+        <button class="hint" id="hCheck"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Controlla</button>
+      </div>
+      <div class="kb" id="kb"></div>
+    </section>
+    <aside class="side">
+      <div class="lists" id="lists"></div>
+      <div class="row"><button class="btn" id="reset1">Ricomincia livello</button></div>
+    </aside>
+  </div>
+</section>
+
+<div class="sheet" id="sheet"><div class="box">
+  <div class="head"><b>Definizioni</b><button class="btn" id="closeList">Chiudi</button></div>
+  <div class="lists" id="lists2"></div>
+  <div class="row"><button class="btn" id="reset2">Ricomincia livello</button></div>
+</div></div>
+<div class="win" id="win"><div class="card" role="dialog" aria-modal="true" aria-labelledby="winT">
+  <h2 id="winT">Livello 1 completato</h2>
+  <div class="stars" id="winS"></div>
+  <p id="winP"></p>
+  <button class="go" id="goNext">Avanti</button>
+  <button class="go2" id="goList">Torna ai livelli</button>
+</div></div>
+<script src="livelli-rap.js"></script>
+<script src="gioco.js"></script>
+</body>
+</html>
