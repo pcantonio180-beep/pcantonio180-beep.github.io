@@ -4,10 +4,19 @@ const CAT={v:'Vita di tutti i giorni',f:'Cibo',a:'Natura',g:'Videogiochi',t:'Inf
   mr:'Marracash',gu:'Guè',a5:'Artie 5ive',sh:'Shiva',ge:'Geolier',ky:'Kid Yugi',sf:'Sfera Ebbasta',rp:'Rap italiano'};
 const KOL={v:'#e8772e',f:'#d42a40',a:'#2e9e5b',g:'#7a4fd0',t:'#138a8a',c:'#2e9e5b',n:'#1a45a6',l:'#b7791f',h:'#8a5a2b',p:'#5b6b8c',r:'#c2417a',b:'#d42a40',k:'#138a8a',y:'#2d5fca',x:'#1a45a6',w:'#2e9e5b',m:'#c2417a',z:'#e8772e',o:'#7a4fd0',i:'#b7791f',e:'#5b6b8c',s:'#2d5fca',u:'#d42a40',j:'#b7791f',d:'#5b6b8c',q:'#8a5a2b',mo:'#d42a40',tc:'#138a8a',re:'#7a4fd0',li:'#1a45a6',ms:'#c2417a',te:'#2e9e5b',fu:'#e8772e',gi:'#7a4fd0',tr:'#2d5fca',ps:'#5b6b8c',
   mr:'#c2417a',gu:'#1a45a6',a5:'#e8772e',sh:'#7a4fd0',ge:'#138a8a',ky:'#8a5a2b',sf:'#d42a40',rp:'#2e9e5b'};
-const KEY='cruciverba-temi-v1';
+const KEY='cruciverba-temi-v1';          // progressi senza nome; con un nome: KEY+'@'+nome
+const KP='cruciverba-temi-profilo';      // {nome,gettone} di chi gioca su questo dispositivo
+const GIOCO='cruciverba-temi';
+// I salvataggi con il nome vanno nell'app dell'archivio: il suo indirizzo (tunnel) cambia a ogni
+// riavvio e l'app lo scrive qui. Solo per le prove in locale si può passare ?archivio=http://127.0.0.1:porta
+const INDIRIZZO='https://pcantonio180-beep.github.io/archivio/indirizzo.json';
+const PROVA_ARCHIVIO=(()=>{if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return null;
+  const a=new URLSearchParams(location.search).get('archivio');return a&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(a)?a:null})();
+const NOME=/^[\p{L}\p{N}](?:[\p{L}\p{N}_ .'-]*[\p{L}\p{N}])?$/u;
 const $=id=>document.getElementById(id);
 const TEMI=window.TEMI||{};
 const IC={
+  utente:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>',
   pad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.8 6.3l-1 3.6a2.6 2.6 0 0 1-4.4 1.1L14 16h-4l-2.4 2a2.6 2.6 0 0 1-4.4-1.1l-1-3.6A5 5 0 0 1 7 7z"/><path d="M8 10.5v3M6.5 12h3M15.5 11h.01M17.5 13h.01"/></svg>',
   palla:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z"/><path d="M12 3v4.5M20.6 9.5l-4.8.8M17.3 19.4l-3-4.7M6.7 19.4l3-4.7M3.4 9.5l4.8.8"/></svg>'
@@ -21,27 +30,36 @@ const ARGOMENTI=[
 const STARP='M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z';
 const STAR=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="${STARP}" fill="${on?'#ffcf33':'#dfe3ee'}" stroke="${on?'#c79500':'#c3c9d8'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
-// stato: per ogni argomento e livello le lettere scritte, gli aiuti, il tempo e le stelle
-let S={v:1,temi:{},tip:1,agg:0};
+// stato: per ogni argomento e livello le lettere scritte, gli aiuti, il tempo, le stelle e quando è cambiato (agg)
+const vuoto=()=>({v:1,temi:{},tip:1,agg:0});
+let S=vuoto(),P=null;
 let tema=null,L=0,C=null,pz,sol,cw,sel={i:0,d:'h'},timer=null,saveT=0;
-const save=()=>{S.agg=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1&&s.temi)return s}catch(e){}return null};
+const chiaveS=()=>P?KEY+'@'+P.nome.toLowerCase():KEY;
+const save=()=>{S.agg=Date.now();try{localStorage.setItem(chiaveS(),JSON.stringify(S))}catch(e){}};
+const load=k=>{try{const s=JSON.parse(localStorage.getItem(k)||'null');if(s&&s.v===1&&s.temi)return s}catch(e){}return null};
+const leggiP=()=>{try{const p=JSON.parse(localStorage.getItem(KP)||'null');if(p&&typeof p.nome==='string'&&p.nome)return{nome:p.nome,gettone:typeof p.gettone==='string'?p.gettone:''}}catch(e){}return null};
+const salvaP=()=>{try{P?localStorage.setItem(KP,JSON.stringify(P)):localStorage.removeItem(KP)}catch(e){}};
 const stelle=t=>Object.values(S.temi[t]||{}).reduce((a,p)=>a+(p.stars||0),0);
 const fatti=t=>Object.values(S.temi[t]||{}).filter(p=>p.done).length;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function vai(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
-  $('sheet').classList.remove('on');$('win').classList.remove('on');
+function vai(id){
+  if(id!=='gioco'&&$('gioco').classList.contains('on')){save();programma(300)}   // uscendo da un livello si salva subito
+  for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
+  $('sheet').classList.remove('on');$('win').classList.remove('on');$('entra').classList.remove('on');
   if(id!=='gioco'){clearInterval(timer);timer=null}}
 
-function home(){vai('home');let g='';
+function home(){vai('home');disegnaHome()}
+function disegnaHome(){disegnaProfilo();let g='';
+  $('notaSalva').textContent=P?'':'Senza nome i progressi restano solo su questo dispositivo.';
   $('argomenti').innerHTML=ARGOMENTI.map(a=>{const h=a.gruppo!==g?`<div class="gruppo">${esc(a.gruppo)}</div>`:'';g=a.gruppo;
     const T=a.id&&TEMI[a.id];
     if(!T)return h+`<button class="scheda" disabled style="--k:${a.k}"><span class="ico">${IC[a.ic]}</span><span><b>${esc(a.titolo)}</b><small>${esc(a.desc)}</small></span><span class="dx"><span class="presto">In arrivo</span></span></button>`;
     const n=T.livelli.length,f=fatti(a.id);
     return h+`<button class="scheda" data-t="${a.id}" style="--k:${a.k}"><span class="ico">${IC[a.ic]}</span><span><b>${esc(a.titolo)}</b><small>${esc(a.desc)}</small></span><span class="dx"><span class="st"><svg viewBox="0 0 24 24"><path d="${STARP}" fill="#ffcf33" stroke="#c79500" stroke-width="1.2"/></svg>${stelle(a.id)}/${n*3}</span><span class="barra" title="${f} livelli su ${n}"><i style="width:${Math.round(f/n*100)}%"></i></span></span></button>`}).join('')}
 
-function livelli(t){tema=t;vai('livelli');const T=TEMI[t],a=ARGOMENTI.find(x=>x.id===t);
+function livelli(t){tema=t;vai('livelli');disegnaLivelli()}
+function disegnaLivelli(){const t=tema,T=TEMI[t],a=ARGOMENTI.find(x=>x.id===t);
   $('lvTitolo').innerHTML=`${esc(T.nome)}<small>${esc(a?a.gruppo:'')} · ${T.livelli.length} livelli</small>`;
   $('lvStelle').textContent=stelle(t)+'/'+T.livelli.length*3;
   $('lvgrid').innerHTML=T.livelli.map(lv=>{const p=(S.temi[t]||{})[lv.L],st=p?p.stars||0:0,nw=lv.words.filter(w=>!w.two).length;
@@ -50,7 +68,7 @@ function livelli(t){tema=t;vai('livelli');const T=TEMI[t],a=ARGOMENTI.find(x=>x.
 
 function apri(t,l){const lv=TEMI[t]&&TEMI[t].livelli[l-1];if(!lv)return home();tema=t;L=l;pz=lv;
   const T=S.temi[t]||(S.temi[t]={});let p=T[l];
-  if(!p||!Array.isArray(p.fill)||p.fill.length!==lv.W*lv.H)p=T[l]={fill:Array(lv.W*lv.H).fill(''),rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:false,stars:p&&p.stars||0};
+  if(!p||!Array.isArray(p.fill)||p.fill.length!==lv.W*lv.H)p=T[l]={fill:Array(lv.W*lv.H).fill(''),rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:false,stars:p&&p.stars||0,agg:p?Date.now():0};
   C=p;vai('gioco');setup();$('tim').textContent=fmt(C.t);clearInterval(timer);timer=setInterval(tick,1000);save();
   if(C.done){$('board').classList.add('win');toast('Livello già completato. Con «Ricomincia livello» lo rifai da capo.',4200)}
   else if(S.tip){toast('Tocca una casella e scrivi. Toccala di nuovo per girare la parola.',5200)}}
@@ -136,7 +154,7 @@ function check(){if(C.done)return;const F=C.fill;C.bad=sol.map((s,k)=>s&&F[k]&&F
 
 const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function win(){const c=C;c.done=true;const pen=c.hl+c.hw*3,st=pen===0?3:pen<=3?2:1;
-  c.stars=Math.max(c.stars||0,st);S.tip=0;save();draw();
+  c.stars=Math.max(c.stars||0,st);c.agg=Date.now();S.tip=0;save();modifiche++;programma(0);draw();
   $('board').classList.add('win');if(pz.words.length<=20)$('board').classList.add('anim');
   const n=TEMI[tema].livelli.length,ultimo=L>=n;
   setTimeout(()=>{$('winT').textContent=`Livello ${L} completato`;$('winS').innerHTML=STAR(st>=1)+STAR(st>=2)+STAR(st>=3);
@@ -146,8 +164,108 @@ function win(){const c=C;c.done=true;const pen=c.hl+c.hw*3,st=pen===0?3:pen<=3?2
 function goNext(){$('win').classList.remove('on');const n=TEMI[tema].livelli.length;if(L>=n)home();else apri(tema,L+1)}
 
 let tT=0;function toast(m,ms=2600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
-function persist(){clearTimeout(saveT);saveT=setTimeout(save,300)}
-function restart(){C.fill=C.fill.map(()=>'');C.rev=[];C.bad=[];C.done=false;C.hl=C.hw=C.hc=0;C.t=0;$('sheet').classList.remove('on');save();setup();$('tim').textContent=fmt(0)}
+function persist(){C.agg=Date.now();modifiche++;clearTimeout(saveT);saveT=setTimeout(save,300);programma(15000)}
+function restart(){C.fill=C.fill.map(()=>'');C.rev=[];C.bad=[];C.done=false;C.hl=C.hw=C.hc=0;C.t=0;C.agg=Date.now();modifiche++;
+  $('sheet').classList.remove('on');save();programma(2000);setup();$('tim').textContent=fmt(0)}
+
+// ------------------------------------------------- salvataggi nell'archivio, con il nome di chi gioca
+// Senza nome i progressi stanno solo qui (localStorage). Con un nome e un codice segreto vanno anche nell'app
+// dell'archivio: entrando, i progressi di questo dispositivo si uniscono a quelli già salvati; poi ogni cambiamento
+// parte dopo qualche secondo (subito a fine livello e uscendo). Per ogni livello vince la versione cambiata per
+// ultima e le stelle restano le migliori: così si gioca sul telefono e sul PC senza perdere niente.
+let base=null,ultimo=null,modifiche=0,inviate=-1;
+const rete={stato:'',ora:0,timer:0,alle:0,inviando:false,ancora:false,attesa:5000};
+function conTempo(url,opz,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opz,signal:c.signal}).finally(()=>clearTimeout(t))}
+async function trovaArchivio(nuovo){
+  if(PROVA_ARCHIVIO)return PROVA_ARCHIVIO;
+  if(base&&!nuovo)return base;
+  const j=await(await conTempo(INDIRIZZO+'?t='+Date.now(),{cache:'no-store'},10000)).json();
+  if(!j||typeof j.url!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url))throw new Error('indirizzo');
+  return base=j.url}
+async function chiama(azione,corpo){   // POST con testo semplice: niente richiesta OPTIONS; se il tunnel è cambiato riprova
+  let errore;
+  for(let giro=0;giro<2;giro++){
+    try{const b=await trovaArchivio(giro>0);
+      const r=await conTempo(b+'/api/giochi/'+azione,{method:'POST',body:JSON.stringify({gioco:GIOCO,...corpo}),cache:'no-store',credentials:'omit'},20000);
+      if((r.headers.get('content-type')||'').includes('application/json')){const j=await r.json();j.codice=r.status;return j}
+      errore=new Error('risposta '+r.status)}
+    catch(e){errore=e}}
+  throw errore}
+function programma(ms){if(!P||!P.gettone)return;const quando=Date.now()+ms;if(rete.timer&&rete.alle<=quando)return;
+  clearTimeout(rete.timer);rete.alle=quando;rete.timer=setTimeout(()=>{rete.timer=0;sincronizza()},ms)}
+async function sincronizza(){
+  if(!P||!P.gettone)return;
+  if(rete.inviando){rete.ancora=true;return}
+  rete.inviando=true;rete.ancora=false;clearTimeout(rete.timer);rete.timer=0;segnaRete('salvo');
+  const m=modifiche,p=P;
+  try{const r=await chiama('sincronizza',{nome:p.nome,gettone:p.gettone,dati:S});
+    if(P!==p)return;   // nel frattempo è uscito
+    if(r.codice===200&&r.dati){adotta(r.dati);inviate=m;rete.attesa=5000;segnaRete('ok');if(modifiche!==m)programma(3000)}
+    else if(r.codice===401){P.gettone='';salvaP();segnaRete('');if($('home').classList.contains('on'))disegnaProfilo()}
+    else throw new Error(r.errore||'risposta '+r.codice)}
+  catch(e){if(P===p){segnaRete('fuori');clearTimeout(rete.timer);rete.alle=Date.now()+rete.attesa;
+    rete.timer=setTimeout(()=>{rete.timer=0;sincronizza()},rete.attesa);rete.attesa=Math.min(rete.attesa*2,300000)}}
+  finally{rete.inviando=false;if(rete.ancora)programma(1000)}}
+function faro(){   // pagina chiusa o nascosta: l'ultimo salvataggio parte anche se la pagina se ne va
+  if(!P||!P.gettone||!base&&!PROVA_ARCHIVIO||modifiche===inviate)return;
+  try{navigator.sendBeacon((PROVA_ARCHIVIO||base)+'/api/giochi/sincronizza',JSON.stringify({gioco:GIOCO,nome:P.nome,gettone:P.gettone,dati:S}))}catch(e){}}
+function unisci(a,b){   // a = qui, b = archivio: per ogni livello il più recente, le stelle migliori; a parità resta quello di qui
+  const out={...a,temi:{},tip:a.tip!==0&&b.tip!==0?1:0};
+  for(const t of new Set([...Object.keys(a.temi||{}),...Object.keys(b.temi||{})])){
+    const la=(a.temi||{})[t]||{},lb=(b.temi||{})[t]||{};out.temi[t]={};
+    for(const l of new Set([...Object.keys(la),...Object.keys(lb)])){const pa=la[l],pb=lb[l];let p=pa||pb;
+      if(pa&&pb){p=(pb.agg||0)>(pa.agg||0)?pb:pa;
+        p.stars=Math.max(pa.stars||0,pb.stars||0);if((pa.agg||0)===(pb.agg||0))p.t=Math.max(pa.t||0,pb.t||0)}
+      out.temi[t][l]=p}}
+  return out}
+function adotta(srv){
+  ultimo=srv;const n=unisci(S,srv);S.temi=n.temi;S.tip=n.tip;
+  try{localStorage.setItem(chiaveS(),JSON.stringify(S))}catch(e){}
+  if($('gioco').classList.contains('on')&&tema&&L){const p=S.temi[tema]&&S.temi[tema][L];   // dall'altro dispositivo una versione più nuova
+    if(p&&p!==C&&Array.isArray(p.fill)&&p.fill.length===C.fill.length){C=p;draw();$('tim').textContent=fmt(C.t);$('board').classList.toggle('win',!!C.done)}}
+  else if($('livelli').classList.contains('on')&&tema)disegnaLivelli();
+  else if($('home').classList.contains('on'))disegnaHome()}
+const ora2=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+function testoRete(){return rete.stato==='salvo'?'Salvataggio nell\'archivio…':rete.stato==='ok'?'Salvato nell\'archivio alle '+ora2(rete.ora):
+  rete.stato==='fuori'?'Archivio non raggiungibile: i progressi restano qui e partono appena torna.':'I progressi si salvano nell\'archivio.'}
+function segnaRete(s){rete.stato=s;if(s==='ok')rete.ora=Date.now();const el=$('statoRete');if(el){el.textContent=testoRete();el.classList.toggle('err',s==='fuori')}}
+function disegnaProfilo(){const el=$('profilo');
+  if(!P){el.innerHTML=`<span class="av" aria-hidden="true">${IC.utente}</span><span class="pi"><b>Salva i progressi con il tuo nome</b><small>Così li ritrovi su ogni telefono e computer.</small></span><span class="az"><button class="btn pieno" id="apriEntra">Entra</button></span>`;return}
+  const ini=esc([...P.nome][0].toUpperCase());
+  if(!P.gettone){el.innerHTML=`<span class="av" aria-hidden="true">${ini}</span><span class="pi"><b>${esc(P.nome)}</b><small class="err">Entra di nuovo con il tuo codice per salvare nell'archivio.</small></span><span class="az"><button class="btn pieno" id="apriEntra">Entra</button><button class="btn" id="esci">Esci</button></span>`;return}
+  el.innerHTML=`<span class="av" aria-hidden="true">${ini}</span><span class="pi"><b>Ciao, ${esc(P.nome)}</b><small id="statoRete" role="status" class="${rete.stato==='fuori'?'err':''}">${testoRete()}</small></span><span class="az"><button class="btn" id="esci">Esci</button></span>`}
+
+// finestra per entrare (o creare il profilo la prima volta)
+let modo='entra';
+function impostaModo(){const c=modo==='crea';$('eRipetiL').hidden=!c;$('eTitolo').textContent=c?'Nuovo profilo':'Entra con il tuo nome';
+  $('eSotto').textContent=c?`Nessuno usa ancora «${$('eNome').value.replace(/\s+/g,' ').trim()}»: ripeti il codice segreto e il profilo è tuo.`:'Scrivi il tuo nome e un codice segreto che scegli tu. La prima volta il profilo si crea qui.';
+  $('eVai').textContent=c?'Crea il profilo':'Entra';$('eCodice').setAttribute('autocomplete',c?'new-password':'current-password')}
+function apriEntra(){modo='entra';$('eNome').value=P?P.nome:'';$('eCodice').value='';$('eRipeti').value='';$('eErr').textContent='';impostaModo();
+  $('entra').classList.add('on');($('eNome').value?$('eCodice'):$('eNome')).focus()}
+function chiudiEntra(){$('entra').classList.remove('on');const b=$('apriEntra');if(b)b.focus()}
+async function inviaEntra(){
+  const nome=$('eNome').value.replace(/\s+/g,' ').trim(),codice=$('eCodice').value,err=$('eErr'),b=$('eVai');
+  if(nome.length<2||nome.length>20||!NOME.test(nome)){err.textContent='Il nome deve avere da 2 a 20 caratteri: lettere, cifre e spazi.';$('eNome').focus();return}
+  if(codice.length<4||codice.length>40){err.textContent='Il codice segreto deve avere da 4 a 40 caratteri.';$('eCodice').focus();return}
+  if(modo==='crea'&&$('eRipeti').value!==codice){err.textContent='I due codici non sono uguali.';$('eRipeti').focus();return}
+  err.textContent='';b.disabled=true;b.textContent='Un attimo…';
+  try{const r=await chiama('entra',{nome,codice,crea:modo==='crea',dati:S});
+    if(r.codice===200&&r.gettone)return entrato(r);
+    if(r.codice===404&&r.nuovo){modo='crea';impostaModo();$('eRipeti').focus();return}
+    err.textContent=r.errore||'Qualcosa non va: riprova.'}
+  catch(e){err.textContent='L\'archivio non risponde adesso: riprova tra un minuto.'}
+  finally{b.disabled=false;b.textContent=modo==='crea'?'Crea il profilo':'Entra'}}
+function entrato(r){
+  const eraOspite=!P;
+  P={nome:r.nome,gettone:r.gettone};salvaP();
+  S=Object.assign(vuoto(),load(chiaveS())||{});   // quello che questo profilo aveva già qui
+  adotta(r.dati);save();                          // + l'archivio (dove ora ci sono anche i progressi fatti senza nome)
+  if(eraOspite){try{localStorage.removeItem(KEY)}catch(e){}}
+  rete.stato='ok';rete.ora=Date.now();chiudiEntra();disegnaHome();programma(1500)}
+async function esci(){if(!P)return;const p=P;
+  if(p.gettone){await sincronizza();chiama('esci',{nome:p.nome,gettone:p.gettone}).catch(()=>{})}
+  P=null;salvaP();clearTimeout(rete.timer);rete.timer=0;rete.stato='';ultimo=null;
+  S=Object.assign(vuoto(),load(KEY)||{});disegnaHome();const b=$('apriEntra');if(b)b.focus()}
 
 // tastiera sullo schermo
 $('kb').innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM-'].map(r=>`<div class="r">${[...r].map(c=>c==='-'?'<button class="del" data-k="del" aria-label="Cancella"><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>':`<button data-k="${c}">${c}</button>`).join('')}</div>`).join('');
@@ -165,7 +283,15 @@ $('zIn').addEventListener('click',()=>{zoom=Math.min(zoom*1.25,2.4);size();seeCu
 $('zOut').addEventListener('click',()=>{zoom=Math.max(zoom*.8,.3);size();seeCur()});
 $('argomenti').addEventListener('click',e=>{const b=e.target.closest('.scheda');if(b&&b.dataset.t)livelli(b.dataset.t)});
 $('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)apri(tema,+b.dataset.l)});
-$('toHome').addEventListener('click',home);$('toLivelli').addEventListener('click',()=>{save();livelli(tema)});
+$('toHome').addEventListener('click',home);$('toLivelli').addEventListener('click',()=>livelli(tema));
+$('profilo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='apriEntra')apriEntra();else if(b.id==='esci')esci()});
+$('fEntra').addEventListener('submit',e=>{e.preventDefault();inviaEntra()});
+$('eAnnulla').addEventListener('click',chiudiEntra);
+$('eNome').addEventListener('input',()=>{if(modo==='crea'){modo='entra';impostaModo()}});
+$('entra').addEventListener('keydown',e=>{if(e.key==='Escape')chiudiEntra()});
+$('entra').addEventListener('click',e=>{if(e.target===$('entra'))chiudiEntra()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();faro()}else programma(500)});
+window.addEventListener('online',()=>programma(1000));
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!$('gioco').classList.contains('on'))return;
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   if($('win').classList.contains('on')){if(e.key==='Enter'){e.preventDefault();goNext()}return}
@@ -179,7 +305,9 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!$('g
 new ResizeObserver(size).observe($('wrap'));
 function tick(){if(document.hidden||!C||C.done||!$('gioco').classList.contains('on')||$('win').classList.contains('on'))return;C.t++;$('tim').textContent=fmt(C.t);if(C.t%5===0)save()}
 
-const d=load();if(d)S=Object.assign(S,d);
+P=leggiP();
+S=Object.assign(vuoto(),load(chiaveS())||{});
 home();
-window.__temi={S:()=>S,TEMI,apri,livelli,home};
+if(P&&P.gettone)sincronizza();
+window.__temi={S:()=>S,P:()=>P,TEMI,apri,livelli,home};
 }

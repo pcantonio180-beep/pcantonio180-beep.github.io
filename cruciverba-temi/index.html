@@ -55,6 +55,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-of
 .lv .stelle{display:flex;gap:3px;margin-top:auto}.lv .stelle svg{width:24px;height:24px}
 .stato{font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e9edf8;color:#4b5a80}
 .stato.ok{background:#d9f3e2;color:#1d6b3e}.stato.va{background:var(--lim2);color:#6b5300}
+/* profilo: chi gioca e dove finiscono i progressi */
+.profilo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(6,22,64,.62);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px}
+.profilo .av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--lim);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:21px}
+.profilo .av svg{width:25px;height:25px}
+.profilo .pi{flex:1 1 180px}
+.profilo b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.profilo small{display:block;color:var(--muted);font-size:14px;font-weight:500;margin-top:1px}
+.profilo small.err{color:#ffc2ca}
+.profilo .az{display:flex;gap:8px;margin-left:auto}
+.btn.pieno{background:var(--lim);color:var(--ink);border-color:var(--lim);font-weight:700;padding-inline:18px}
+.btn.pieno:hover{background:#ffe066}
+/* finestra per entrare */
+.card.modulo{text-align:left;padding:24px 22px 20px}
+.card.modulo h2{font-size:27px}
+.card.modulo p{font-size:15px;line-height:1.35}
+.modulo label{display:block;font-weight:700;font-size:15px;margin-top:14px;color:var(--ink)}
+.modulo label[hidden]{display:none}
+.modulo input{display:block;width:100%;margin-top:5px;font:inherit;font-size:18px;font-weight:600;padding:11px 12px;border-radius:12px;border:2px solid #c3cbe2;background:#fff;color:var(--ink)}
+.modulo input:focus{border-color:var(--cob)}
+.card.modulo .errore{color:var(--rosso);font-weight:700;min-height:1.35em;margin:12px 0 0}
+.modulo .go{margin-top:10px}
+.modulo .go:disabled{opacity:.7;cursor:default}
 
 /* gioco (come il Cruciverba infinito) */
 .app{height:100%;width:100%;max-width:1240px;margin:0 auto;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
@@ -156,8 +178,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-of
       <div class="logo" aria-hidden="true"><i class="b"></i><i class="y"></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i></i></div>
       <div><h1>Cruciverba a tema</h1><p>Scegli un argomento e gioca i suoi livelli</p></div>
     </header>
+    <div class="profilo" id="profilo"></div>
     <div id="argomenti" class="colonna"></div>
-    <p class="nota" id="notaSalva">I progressi restano salvati su questo dispositivo.</p>
+    <p class="nota" id="notaSalva"></p>
   </div>
 </section>
 
@@ -218,6 +241,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-of
   <button class="go" id="goNext">Avanti</button>
   <button class="go2" id="goList">Torna ai livelli</button>
 </div></div>
+<div class="win" id="entra"><form class="card modulo" id="fEntra" role="dialog" aria-modal="true" aria-labelledby="eTitolo" novalidate>
+  <h2 id="eTitolo">Entra con il tuo nome</h2>
+  <p id="eSotto"></p>
+  <label>Nome<input id="eNome" name="username" autocomplete="username" maxlength="20" autocapitalize="words" spellcheck="false" required></label>
+  <label>Codice segreto<input id="eCodice" name="password" type="password" autocomplete="current-password" maxlength="40" required></label>
+  <label id="eRipetiL" hidden>Ripeti il codice segreto<input id="eRipeti" type="password" autocomplete="new-password" maxlength="40"></label>
+  <p class="errore" id="eErr" role="alert"></p>
+  <button class="go" id="eVai" type="submit">Entra</button>
+  <button class="go2" id="eAnnulla" type="button">Annulla</button>
+</form></div>
 <script src="livelli-rap.js"></script>
 <script src="gioco.js"></script>
 </body>
