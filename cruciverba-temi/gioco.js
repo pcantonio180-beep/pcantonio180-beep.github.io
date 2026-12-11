@@ -261,8 +261,7 @@ function entrato(r){
   S=Object.assign(vuoto(),load(chiaveS())||{});   // quello che questo profilo aveva già qui
   adotta(r.dati);save();                          // + l'archivio (dove ora ci sono anche i progressi fatti senza nome)
   if(eraOspite){try{localStorage.removeItem(KEY)}catch(e){}}
-  rete.stato='ok';rete.ora=Date.now();chiudiEntra();disegnaHome();programma(1500)
-  if(location.hash==='#entra')setTimeout(()=>{location.href='../cruciverba/'},1200)}   // era venuto dal «Salva» del Cruciverba infinito: ci torna
+  rete.stato='ok';rete.ora=Date.now();chiudiEntra();disegnaHome();programma(1500)}
 async function esci(){if(!P)return;const p=P;
   if(p.gettone){await sincronizza();chiama('esci',{nome:p.nome,gettone:p.gettone}).catch(()=>{})}
   P=null;salvaP();clearTimeout(rete.timer);rete.timer=0;rete.stato='';ultimo=null;
@@ -284,11 +283,17 @@ $('zIn').addEventListener('click',()=>{zoom=Math.min(zoom*1.25,2.4);size();seeCu
 $('zOut').addEventListener('click',()=>{zoom=Math.max(zoom*.8,.3);size();seeCur()});
 $('argomenti').addEventListener('click',e=>{const b=e.target.closest('.scheda');if(b&&b.dataset.t)livelli(b.dataset.t)});
 $('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b)apri(tema,+b.dataset.l)});
+// tasto «indietro» del telefono (nell'app): chiude la finestra aperta, poi livello → livelli → argomenti → menu
+window.indietro=()=>{
+  if($('entra').classList.contains('on')){chiudiEntra();return true}
+  if($('sheet').classList.contains('on')){$('sheet').classList.remove('on');return true}
+  if($('gioco').classList.contains('on')){livelli(tema);return true}
+  if($('livelli').classList.contains('on')){home();return true}
+  return false};
 $('toHome').addEventListener('click',home);$('toLivelli').addEventListener('click',()=>livelli(tema));
 $('profilo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='apriEntra')apriEntra();else if(b.id==='esci')esci()});
 $('fEntra').addEventListener('submit',e=>{e.preventDefault();inviaEntra()});
 $('eAnnulla').addEventListener('click',chiudiEntra);
-if(location.hash==='#entra')setTimeout(()=>{if(!P||!P.gettone)apriEntra()},300);   // dal pulsante «Salva» del Cruciverba infinito
 $('eNome').addEventListener('input',()=>{if(modo==='crea'){modo='entra';impostaModo()}});
 $('entra').addEventListener('keydown',e=>{if(e.key==='Escape')chiudiEntra()});
 $('entra').addEventListener('click',e=>{if(e.target===$('entra'))chiudiEntra()});
