@@ -218,13 +218,26 @@ function win(){const c=S.cur;c.done=true;const pen=c.hl+c.hw*3,st=pen===0?3:pen<
   setTimeout(()=>{$('winT').textContent=`Livello ${pz.L} completato`;$('winS').innerHTML=STAR(st>=1)+STAR(st>=2)+STAR(st>=3);
     const aiuti=c.hl+c.hw;$('winP').textContent=`Tempo ${fmt(c.t)} · ${aiuti?aiuti+(aiuti===1?' aiuto':' aiuti'):'nessun aiuto'}`+(st<3?' · senza aiuti prendi 3 stelle':'');
     $('goNext').textContent=`Avanti: livello ${pz.L+1}`;$('win').classList.add('on');$('goNext').focus()},650)}
-function goNext(){$('win').classList.remove('on');S.level=pz.L+1;newPuzzle(S.level);setup()}
+function goNext(){$('win').classList.remove('on');const n=pz.L+1;if(n>S.level)S.level=n;vaiA(n)}
+// Livelli: si sblocca uno alla volta (S.level = il più avanti); quelli finiti si rigiocano con uno schema nuovo.
+// Mentre se ne rigioca uno vecchio, la partita del livello più avanti resta da parte in S.main.
+function vaiA(L){if(!(L>=1&&L<=S.level))return;$('livelli').classList.remove('on');
+  if(S.cur&&S.cur.pz&&L===S.cur.pz.L&&!S.cur.done){setup();return}
+  if(S.cur&&S.cur.pz&&S.cur.pz.L===S.level&&!S.cur.done)S.main=S.cur;
+  if(L===S.level&&S.main&&S.main.pz&&S.main.pz.L===L){S.cur=S.main;delete S.main;save()}
+  else newPuzzle(L);
+  setup();$('tim').textContent=fmt(S.cur.t);$('board').classList.toggle('win',!!S.cur.done)}
+function disegnaLivelli(){const fino=S.level+5,ora=pz?pz.L:S.level;let h='';
+  for(let L=1;L<=fino;L++){const st=S.stars[L]||0,aperto=L<=S.level;
+    h+=`<button class="lv${L===ora?' ora':''}" data-l="${L}" ${aperto?'':'disabled'} aria-label="Livello ${L}${aperto?'':' (bloccato)'}"><span class="num">${L}</span><span class="stelle">${aperto&&L<S.level?STAR(st>=1)+STAR(st>=2)+STAR(st>=3):aperto?'<small>da fare</small>':'<small>🔒</small>'}</span></button>`}
+  $('lvgrid').innerHTML=h}
+function apriLivelli(){disegnaLivelli();$('sheet').classList.remove('on');$('livelli').classList.add('on');
+  const b=$('lvgrid').querySelector('.ora');if(b)b.scrollIntoView({block:'center'})}
 
 let tT=0;function toast(m,ms=2600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
 function persist(){clearTimeout(saveT);saveT=setTimeout(save,300)}
 
 function restart(){S.cur.fill=S.cur.fill.map(()=>'');S.cur.rev=[];S.cur.bad=[];S.cur.done=false;$('sheet').classList.remove('on');save();setup()}
-function reshuffle(){newPuzzle(pz.L,true);$('sheet').classList.remove('on');setup();toast('Nuovo schema per il livello '+pz.L)}
 
 // tastiera
 $('kb').innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM-'].map(r=>`<div class="r">${[...r].map(c=>c==='-'?'<button class="del" data-k="del" aria-label="Cancella"><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>':`<button data-k="${c}">${c}</button>`).join('')}</div>`).join('');
@@ -236,7 +249,8 @@ $('clueTxt').addEventListener('click',()=>{const o=sel.d==='h'?'v':'h';if(cw[sel
 $('prev').addEventListener('click',()=>nextWord(-1));$('next').addEventListener('click',()=>nextWord(1));
 $('hLetter').addEventListener('click',hintLetter);$('hWord').addEventListener('click',hintWord);$('hCheck').addEventListener('click',check);
 $('openList').addEventListener('click',()=>$('sheet').classList.add('on'));$('closeList').addEventListener('click',()=>$('sheet').classList.remove('on'));
-for(const id of['reset1','reset2'])$(id).addEventListener('click',restart);for(const id of['new1','new2'])$(id).addEventListener('click',reshuffle);
+for(const id of['reset1','reset2'])$(id).addEventListener('click',restart);for(const id of['lvl','apriLiv1','apriLiv2'])$(id).addEventListener('click',apriLivelli);$('chiudiLiv').addEventListener('click',()=>$('livelli').classList.remove('on'));
+$('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)vaiA(+b.dataset.l)});
 $('goNext').addEventListener('click',goNext);
 $('zIn').addEventListener('click',()=>{zoom=Math.min(zoom*1.25,2.4);size();seeCur()});
 $('zOut').addEventListener('click',()=>{zoom=Math.max(zoom*.8,.3);size();seeCur()});
@@ -256,8 +270,10 @@ function tick(){if(document.hidden||!S.cur||S.cur.done||$('win').classList.conta
 function start(data){
   const d=data&&data.level?data:load();if(d)S=Object.assign(S,d);
   S.used=S.used||{};if(S.recent){for(const w of S.recent)if(S.used[w]==null)S.used[w]=Math.max(0,S.level-1);delete S.recent}
-  if(!S.cur||!S.cur.pz||S.cur.pz.L!==S.level||!S.cur.pz.sq)newPuzzle(S.level);
-  if(S.cur.done){S.level=S.cur.pz.L+1;newPuzzle(S.level)}
+  const fatto=Math.max(0,...Object.keys(S.stars).map(Number).filter(n=>n>=1));if(fatto+1>S.level)S.level=fatto+1;
+  if(!S.cur||!S.cur.pz||S.cur.pz.L>S.level||!S.cur.pz.sq)newPuzzle(S.level);
+  if(S.cur.done){const n=S.cur.pz.L+1;if(n>S.level)S.level=n;
+    if(n===S.level&&S.main&&S.main.pz&&S.main.pz.L===n){S.cur=S.main;delete S.main}else newPuzzle(n)}
   setup();$('tim').textContent=fmt(S.cur.t);
   clearInterval(timer);timer=setInterval(tick,1000);
 }
@@ -294,7 +310,8 @@ function disegnaSalva(){const b=$('salva');if(!b)return;
   else{b.textContent='Salva';b.title='Entra con il tuo nome per ritrovare i progressi su ogni telefono e computer';b.href='../cruciverba-temi/#entra'}}
 function adottaSrv(srv){const inf=(srv&&srv.temi&&srv.temi.infinito)||{};let max=0;
   for(const [l,p] of Object.entries(inf)){const L=+l;if(!(L>=1)||!p||!p.done)continue;S.stars[L]=Math.max(S.stars[L]||0,Math.min(3,p.stars|0));if(L>max)max=L}
-  if(max+1>S.level&&!$('win').classList.contains('on')){S.level=max+1;newPuzzle(S.level);setup();$('tim').textContent=fmt(S.cur.t)}
+  if(max+1>S.level&&!$('win').classList.contains('on')){const prima=S.level;S.level=max+1;delete S.main;   // da un altro dispositivo: più avanti
+    if(S.cur.pz.L>=prima){newPuzzle(S.level);setup();$('tim').textContent=fmt(S.cur.t)}else $('tot').textContent=total()}
   else $('tot').textContent=total();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 async function sincronizza(forza){

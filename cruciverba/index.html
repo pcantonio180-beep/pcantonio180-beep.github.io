@@ -108,6 +108,15 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){.kb{display:none}}
 @media (max-width:520px){.brand{display:none}#lvl{margin-right:auto;font-size:17px;font-weight:700}.top{gap:7px}.chip{padding:5px 10px;font-size:14px}.btn{padding:6px 12px;font-size:14px}.ctext{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* griglia dei livelli */
+#livelli{background:rgba(4,14,44,.95)}#livelli .box{overflow:auto}
+.notaLiv{margin:0;color:var(--muted);font-size:14px}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;padding-bottom:12px}
+.lv{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--smalto);color:var(--ink);border:0;border-radius:14px;padding:10px 6px 8px;font-family:inherit;box-shadow:0 3px 0 #b9b4a2;cursor:pointer}
+.lv .num{font-size:24px;font-weight:800;color:var(--cob);line-height:1}
+.lv .stelle{display:flex;gap:1px}.lv .stelle svg{width:16px;height:16px}
+.lv.ora{outline:3px solid var(--lim);outline-offset:2px}
+.lv:disabled{background:rgba(255,255,255,.14);color:var(--muted);box-shadow:none;cursor:default}.lv:disabled .num{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -116,7 +125,7 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
     <div class="brand">Cruciverba<small>livelli senza fine</small></div>
     <a class="btn" href="../cruciverba-temi/" style="text-decoration:none">A tema</a>
     <a class="btn" id="salva" href="../cruciverba-temi/#entra" style="text-decoration:none">Salva</a>
-    <div class="chip" id="lvl">Livello 1</div>
+    <button class="chip" id="lvl" title="Tutti i livelli" style="cursor:pointer;color:inherit;font-family:inherit">Livello 1</button>
     <div class="chip" title="Stelle totali"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#ffcf33"/></svg><span id="tot">0</span></div>
     <div class="chip" id="tim">0:00</div>
     <button class="btn only-phone" id="openList">Definizioni</button>
@@ -142,14 +151,19 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
     </section>
     <aside class="side">
       <div class="lists" id="lists"></div>
-      <div class="row"><button class="btn" id="reset1">Ricomincia livello</button><button class="btn" id="new1">Cambia schema</button></div>
+      <div class="row"><button class="btn" id="reset1">Ricomincia livello</button><button class="btn" id="apriLiv1">Tutti i livelli</button></div>
     </aside>
   </div>
 </div>
 <div class="sheet" id="sheet"><div class="box">
   <div class="head"><b>Definizioni</b><button class="btn" id="closeList">Chiudi</button></div>
   <div class="lists" id="lists2"></div>
-  <div class="row"><button class="btn" id="reset2">Ricomincia livello</button><button class="btn" id="new2">Cambia schema</button></div>
+  <div class="row"><button class="btn" id="reset2">Ricomincia livello</button><button class="btn" id="apriLiv2">Tutti i livelli</button></div>
+</div></div>
+<div class="sheet" id="livelli"><div class="box">
+  <div class="head"><b>Livelli</b><button class="btn" id="chiudiLiv">Chiudi</button></div>
+  <p class="notaLiv">Si va avanti un livello alla volta. I livelli finiti si possono rigiocare (con uno schema nuovo) per prendere più stelle.</p>
+  <div class="lvgrid" id="lvgrid"></div>
 </div></div>
 <div class="win" id="win"><div class="card">
   <h2 id="winT">Livello 1 completato</h2>
@@ -196,6 +210,6 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
 <script src="parole-37.js"></script>
 <script src="parole-38.js"></script>
 <script src="parole-due.js"></script>
-<script src="gioco.js"></script>
+<script src="gioco.js?v=2"></script>
 </body>
 </html>
