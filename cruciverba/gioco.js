@@ -115,7 +115,7 @@ function generate(L,seed,used){
 // stato
 let S={level:1,stars:{},used:{},cur:null,tip:1};
 let pz,sol,cw,sel={i:0,d:'h'},timer=null,saveT=0;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(typeof programma==='function')programma()};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.level)return s}catch(e){}return null};
 const total=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
 
@@ -261,6 +261,54 @@ function start(data){
   setup();$('tim').textContent=fmt(S.cur.t);
   clearInterval(timer);timer=setInterval(tick,1000);
 }
+
+// Salvataggi con il nome: stesso profilo (nome e codice) del Cruciverba a tema, stesso archivio.
+// Nell'archivio l'Infinito sta come argomento «infinito»: un livello per ogni livello finito, con le sue stelle.
+// La partita a metà resta solo su questo dispositivo (lo schema è generato qui).
+const KP='cruciverba-temi-profilo',GIOCO='cruciverba-temi',INDIRIZZO='https://pcantonio180-beep.github.io/archivio/indirizzo.json';
+const PROVA_ARCHIVIO=(()=>{if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return null;
+  const a=new URLSearchParams(location.search).get('archivio');return a&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(a)?a:null})();
+const leggiP=()=>{try{const p=JSON.parse(localStorage.getItem(KP)||'null');if(p&&typeof p.nome==='string'&&p.nome)return{nome:p.nome,gettone:typeof p.gettone==='string'?p.gettone:''}}catch(e){}return null};
+let P=leggiP(),base=null,inviati='',timerS=0,inviando=false;
+function conTempo(url,opz,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opz,signal:c.signal}).finally(()=>clearTimeout(t))}
+async function trovaArchivio(nuovo){
+  if(PROVA_ARCHIVIO)return PROVA_ARCHIVIO;
+  if(base&&!nuovo)return base;
+  const j=await(await conTempo(INDIRIZZO+'?t='+Date.now(),{cache:'no-store'},10000)).json();
+  if(!j||typeof j.url!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url))throw new Error('indirizzo');
+  return base=j.url}
+async function chiama(azione,corpo){let errore;
+  for(let giro=0;giro<2;giro++){
+    try{const b=await trovaArchivio(giro>0);
+      const r=await conTempo(b+'/api/giochi/'+azione,{method:'POST',body:JSON.stringify({gioco:GIOCO,...corpo}),cache:'no-store',credentials:'omit'},20000);
+      if((r.headers.get('content-type')||'').includes('application/json')){const j=await r.json();j.codice=r.status;return j}
+      errore=new Error('risposta '+r.status)}
+    catch(e){errore=e}}
+  throw errore}
+function datiSrv(){   // l'archivio tiene al massimo 500 livelli per argomento: si mandano gli ultimi 450
+  const inf={};for(const L of Object.keys(S.stars).map(Number).filter(n=>n>=1&&n<=9999).sort((a,b)=>b-a).slice(0,450))
+    inf[L]={fill:[''],rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:true,stars:Math.min(3,S.stars[L]|0),agg:1};
+  return{v:1,temi:{infinito:inf},tip:1}}
+function disegnaSalva(){const b=$('salva');if(!b)return;
+  if(P&&P.gettone){b.textContent=P.nome;b.title='I progressi si salvano nell\'archivio con il tuo nome';b.href='../cruciverba-temi/'}
+  else{b.textContent='Salva';b.title='Entra con il tuo nome per ritrovare i progressi su ogni telefono e computer';b.href='../cruciverba-temi/#entra'}}
+function adottaSrv(srv){const inf=(srv&&srv.temi&&srv.temi.infinito)||{};let max=0;
+  for(const [l,p] of Object.entries(inf)){const L=+l;if(!(L>=1)||!p||!p.done)continue;S.stars[L]=Math.max(S.stars[L]||0,Math.min(3,p.stars|0));if(L>max)max=L}
+  if(max+1>S.level&&!$('win').classList.contains('on')){S.level=max+1;newPuzzle(S.level);setup();$('tim').textContent=fmt(S.cur.t)}
+  else $('tot').textContent=total();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+async function sincronizza(forza){
+  timerS=0;P=leggiP();disegnaSalva();if(!P||!P.gettone||inviando)return;
+  const d=datiSrv(),firma=JSON.stringify(d);if(firma===inviati&&!forza)return;
+  inviando=true;const p=P;
+  try{const r=await chiama('sincronizza',{nome:p.nome,gettone:p.gettone,dati:d});
+    if(r.codice===200&&r.dati){inviati=firma;adottaSrv(r.dati)}
+    else if(r.codice===401){P.gettone='';try{localStorage.setItem(KP,JSON.stringify(P))}catch(e){}disegnaSalva()}}
+  catch(e){timerS=setTimeout(()=>sincronizza(),60000)}   // archivio spento o tunnel cambiato: riprova tra un minuto
+  finally{inviando=false}}
+function programma(){if(!timerS&&P&&P.gettone)timerS=setTimeout(()=>sincronizza(),3000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizza(true)});
 window.__cruci={generate,BANK,params,TWO,CFG};
 start({});
+disegnaSalva();sincronizza(true);
 }

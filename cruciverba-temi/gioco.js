@@ -287,6 +287,7 @@ $('toHome').addEventListener('click',home);$('toLivelli').addEventListener('clic
 $('profilo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='apriEntra')apriEntra();else if(b.id==='esci')esci()});
 $('fEntra').addEventListener('submit',e=>{e.preventDefault();inviaEntra()});
 $('eAnnulla').addEventListener('click',chiudiEntra);
+if(location.hash==='#entra')setTimeout(()=>{if(!P||!P.gettone)apriEntra()},300);   // dal pulsante «Salva» del Cruciverba infinito
 $('eNome').addEventListener('input',()=>{if(modo==='crea'){modo='entra';impostaModo()}});
 $('entra').addEventListener('keydown',e=>{if(e.key==='Escape')chiudiEntra()});
 $('entra').addEventListener('click',e=>{if(e.target===$('entra'))chiudiEntra()});
