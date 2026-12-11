@@ -20,8 +20,62 @@
 html,body{height:100%;margin:0}
 body{background:#123a8f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Crect width='76' height='76' fill='%23123a8f'/%3E%3Cg fill='none' stroke='%231c4aaa' stroke-width='2'%3E%3Cpath d='M38 8c9 10 9 20 0 30c-9-10-9-20 0-30zM38 68c9-10 9-20 0-30c-9 10-9 20 0 30zM8 38c10-9 20-9 30 0c-10 9-20 9-30 0zM68 38c-10-9-20-9-30 0c10 9 20 9 30 0z'/%3E%3Ccircle cx='38' cy='38' r='5'/%3E%3Cpath d='M0 12A12 12 0 0 0 12 0M64 0a12 12 0 0 0 12 12M76 64a12 12 0 0 0-12 12M12 76A12 12 0 0 0 0 64'/%3E%3C/g%3E%3C/svg%3E");color:var(--txt);font:16px/1.4 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
-.app{height:100%;max-width:1240px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
+.screen{display:none;height:100%}
+.screen.on{display:flex}
+
+/* menu: il Cruciverba infinito, le modalità in arrivo e il profilo (schede smaltate, come il Cruciverba a tema) */
+.pagina{flex-direction:column;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.colonna{width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hero{display:flex;align-items:center;gap:14px;padding:10px 2px 4px}
+.hero .logo{width:58px;height:58px;flex:none;border-radius:14px;background:var(--smalto);display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;box-shadow:0 0 0 4px var(--lim),0 10px 22px rgba(3,12,40,.45)}
+.hero .logo i{background:#0c1222;border-radius:2px}.hero .logo i.b{background:#fff;box-shadow:inset 0 0 0 1px #c8cede}.hero .logo i.y{background:var(--lim)}
+.hero h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.hero p{margin:3px 0 0;color:var(--muted);font-size:15px;font-weight:500}
+.gruppo{margin:10px 2px -4px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lim)}
+.scheda{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;background:var(--smalto);color:var(--ink);border:0;border-radius:18px;padding:14px 16px;box-shadow:0 8px 20px rgba(3,12,40,.32),0 3px 0 #b9b4a2}
+.scheda:not(:disabled):hover{transform:translateY(-1px)}
+.scheda:not(:disabled):active{transform:translateY(2px);box-shadow:0 4px 10px rgba(3,12,40,.3),0 1px 0 #b9b4a2}
+.scheda:disabled{cursor:default;background:#dfe5f3;box-shadow:none;color:#4b5a80}
+.scheda .ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:var(--k);color:#fff}
+.scheda .ico svg{width:30px;height:30px}
+.scheda:disabled .ico{background:#9aa6c4}
+.scheda b{display:block;font-size:19px;font-weight:800;line-height:1.15}
+.scheda small{display:block;font-size:14px;color:#4b5a80;font-weight:500;margin-top:2px}
+.scheda .dx{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-weight:700;font-size:15px;white-space:nowrap}
+.scheda .dx .st{display:flex;align-items:center;gap:4px}
+.scheda .dx svg{width:18px;height:18px}
+a.scheda{text-decoration:none;color:var(--ink)}
+.scheda .dx .va{width:22px;height:22px;color:#4b5a80}
+.presto{font-size:13px;font-weight:700;background:#fff;color:#4b5a80;border-radius:999px;padding:3px 10px}
+.nota{color:var(--muted);font-size:14px;text-align:center;margin:6px 0 0}
+.nota:empty{display:none}
+/* profilo: chi gioca e dove finiscono i progressi */
+.profilo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(6,22,64,.62);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px}
+.profilo[hidden]{display:none}
+.profilo .av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--lim);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:21px}
+.profilo .av svg{width:25px;height:25px}
+.profilo .pi{flex:1 1 180px}
+.profilo b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.profilo small{display:block;color:var(--muted);font-size:14px;font-weight:500;margin-top:1px}
+.profilo small.err{color:#ffc2ca}
+.profilo .az{display:flex;gap:8px;margin-left:auto}
+.btn.pieno{background:var(--lim);color:var(--ink);border-color:var(--lim);font-weight:700;padding-inline:18px}
+.btn.pieno:hover{background:#ffe066}
+/* finestra per entrare */
+.card.modulo{text-align:left;padding:24px 22px 20px}
+.card.modulo h2{font-size:27px}
+.card.modulo p{font-size:15px;line-height:1.35}
+.modulo label{display:block;font-weight:700;font-size:15px;margin-top:14px;color:var(--ink)}
+.modulo label[hidden]{display:none}
+.modulo input{display:block;width:100%;margin-top:5px;font:inherit;font-size:18px;font-weight:600;padding:11px 12px;border-radius:12px;border:2px solid #c3cbe2;background:#fff;color:var(--ink)}
+.modulo input:focus{border-color:var(--cob)}
+.card.modulo .errore{color:var(--rosso);font-weight:700;min-height:1.35em;margin:12px 0 0}
+.modulo .go{margin-top:10px}
+.modulo .go:disabled{opacity:.7;cursor:default}
+
+/* gioco */
+.app{height:100%;width:100%;max-width:1240px;margin:0 auto;flex-direction:column;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .top{display:flex;align-items:center;gap:10px;padding:10px 2px 8px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:22px;letter-spacing:-.02em;margin-right:auto;line-height:1.05}
 .brand small{display:block;font-weight:500;font-size:13px;color:var(--muted);letter-spacing:0}
@@ -29,6 +83,7 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
 .chip svg{width:17px;height:17px}
 .btn{background:rgba(8,26,74,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-weight:600;font-size:15px;min-height:38px}
 .btn:hover{background:rgba(8,26,74,.8)}
+.btn.back{display:flex;align-items:center;gap:4px;padding-left:10px}.btn.back svg{width:18px;height:18px}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:20px}
 .play{display:flex;flex-direction:column;gap:10px;min-height:0}
 .stage{flex:1;min-height:150px;position:relative}
@@ -100,34 +155,54 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
 .stars svg:nth-child(3){animation-delay:.3s}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
 .go{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--cob);color:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 0 #0b2a70}
-.go2{margin-top:10px;background:#fff;color:var(--cob);border:2px solid var(--cob);box-shadow:none}.go[hidden]{display:none}
+.go2{margin-top:10px;width:100%;min-height:46px;border:2px solid var(--cob);border-radius:14px;background:transparent;color:var(--cob);font-weight:700;font-size:17px}
 @media (min-width:900px){
 .main{grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr)}
 .side{display:flex}
 .only-phone{display:none}
 }
 @media (hover:hover) and (pointer:fine) and (min-width:900px){.kb{display:none}}
-@media (max-width:520px){.brand{display:none}#lvl{margin-right:auto;font-size:17px;font-weight:700}.top{gap:7px}.chip{padding:5px 10px;font-size:14px}.btn{padding:6px 12px;font-size:14px}.ctext{font-size:16px}}
+@media (max-width:520px){#gioco .brand,#chipStelle{display:none}#lvl{margin-right:auto;font-size:17px;font-weight:700}.top{gap:6px}.chip{padding:5px 9px;font-size:14px}.btn{padding:6px 10px;font-size:14px}.ctext{font-size:16px}
+  .hero h1{font-size:26px}.scheda{grid-template-columns:46px minmax(0,1fr)}.scheda .ico{width:46px;height:46px}.scheda .dx{grid-column:2;flex-direction:row;align-items:center;gap:12px}}
+@media (max-width:400px){.top{gap:5px}#lvl{font-size:16px;padding:5px 8px}.chip{padding:5px 8px}.btn{padding:6px 9px}.btn.back{gap:2px;padding-left:7px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* griglia dei livelli */
-#livelli{background:rgba(4,14,44,.95)}#livelli .box{overflow:auto}
-.notaLiv{margin:0;color:var(--muted);font-size:14px}
-.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;padding-bottom:12px}
-.lv{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--smalto);color:var(--ink);border:0;border-radius:14px;padding:10px 6px 8px;font-family:inherit;box-shadow:0 3px 0 #b9b4a2;cursor:pointer}
-.lv .num{font-size:24px;font-weight:800;color:var(--cob);line-height:1}
-.lv .stelle{display:flex;gap:1px}.lv .stelle svg{width:16px;height:16px}
-.lv.ora{outline:3px solid var(--lim);outline-offset:2px}
-.lv:disabled{background:rgba(255,255,255,.14);color:var(--muted);box-shadow:none;cursor:default}.lv:disabled .num{color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="app">
+
+<section class="screen pagina on" id="home">
+  <div class="colonna">
+    <header class="hero">
+      <div class="logo" aria-hidden="true"><i class="b"></i><i class="y"></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i></i></div>
+      <div><h1>Cruciverba</h1><p>Scegli come giocare</p></div>
+    </header>
+    <div class="profilo" id="profilo" hidden></div>
+    <div class="gruppo">Modalità</div>
+    <button class="scheda" id="aInfinito" style="--k:#1a45a6">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4z"/></svg></span>
+      <span><b>Cruciverba infinito</b><small>Livelli senza fine su tutti gli argomenti</small></span>
+      <span class="dx"><span id="hLivello">Livello 1</span><span class="st"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#ffcf33" stroke="#c79500" stroke-width="1.2"/></svg><span id="hStelle">0</span></span></span>
+    </button>
+    <a class="scheda" id="aTemi" href="../cruciverba-temi/" style="--k:#e8772e">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
+      <span><b>Cruciverba a tema</b><small>Livelli fissi su un argomento solo</small></span>
+      <span class="dx"><svg class="va" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <button class="scheda" disabled style="--k:#7a4fd0">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11M6.5 21h11M8 3v3.5a4 4 0 0 0 1.8 3.3L12 11.5l2.2-1.7A4 4 0 0 0 16 6.5V3M8 21v-3.5a4 4 0 0 1 1.8-3.3l2.2-1.7 2.2 1.7a4 4 0 0 1 1.8 3.3V21"/></svg></span>
+      <span><b>Altre modalità</b><small>Nuovi modi di giocare</small></span>
+      <span class="dx"><span class="presto">Presto in arrivo</span></span>
+    </button>
+    <p class="nota" id="notaSalva"></p>
+  </div>
+</section>
+
+<section class="screen app" id="gioco">
   <header class="top">
+    <button class="btn back" id="toHome" aria-label="Torna al menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button>
     <div class="brand">Cruciverba<small>livelli senza fine</small></div>
-    <a class="btn" href="../cruciverba-temi/" style="text-decoration:none">A tema</a>
-    <a class="btn" id="salva" href="../cruciverba-temi/#entra" style="text-decoration:none">Salva</a>
-    <button class="chip" id="lvl" title="Tutti i livelli" style="cursor:pointer;color:inherit;font-family:inherit">Livello 1</button>
-    <div class="chip" title="Stelle totali"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#ffcf33"/></svg><span id="tot">0</span></div>
+    <div class="chip" id="lvl">Livello 1</div>
+    <div class="chip" id="chipStelle" title="Stelle totali"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#ffcf33"/></svg><span id="tot">0</span></div>
     <div class="chip" id="tim">0:00</div>
     <button class="btn only-phone" id="openList">Definizioni</button>
   </header>
@@ -136,7 +211,7 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
       <div class="stage">
         <div class="wrap" id="wrap"><div class="board" id="board"></div></div>
         <div class="zoom" id="zoom" hidden><button id="zOut" aria-label="Rimpicciolisci lo schema">−</button><button id="zIn" aria-label="Ingrandisci lo schema">+</button></div>
-        <div class="toast" id="toast"></div>
+        <div class="toast" id="toast" role="status"></div>
       </div>
       <div class="clue">
         <button class="arr" id="prev" aria-label="Definizione precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -152,27 +227,32 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
     </section>
     <aside class="side">
       <div class="lists" id="lists"></div>
-      <div class="row"><button class="btn" id="reset1">Ricomincia livello</button><button class="btn" id="apriLiv1">Tutti i livelli</button></div>
+      <div class="row"><button class="btn" id="reset1">Ricomincia livello</button><button class="btn" id="new1">Cambia schema</button></div>
     </aside>
   </div>
-</div>
+</section>
 <div class="sheet" id="sheet"><div class="box">
   <div class="head"><b>Definizioni</b><button class="btn" id="closeList">Chiudi</button></div>
   <div class="lists" id="lists2"></div>
-  <div class="row"><button class="btn" id="reset2">Ricomincia livello</button><button class="btn" id="apriLiv2">Tutti i livelli</button></div>
+  <div class="row"><button class="btn" id="reset2">Ricomincia livello</button><button class="btn" id="new2">Cambia schema</button></div>
 </div></div>
-<div class="sheet" id="livelli"><div class="box">
-  <div class="head"><b>Livelli</b><button class="btn" id="chiudiLiv">Chiudi</button></div>
-  <p class="notaLiv">Si va avanti un livello alla volta. I livelli finiti si possono rigiocare (con uno schema nuovo) per prendere più stelle.</p>
-  <div class="lvgrid" id="lvgrid"></div>
-</div></div>
-<div class="win" id="win"><div class="card">
+<div class="win" id="win"><div class="card" role="dialog" aria-modal="true" aria-labelledby="winT">
   <h2 id="winT">Livello 1 completato</h2>
   <div class="stars" id="winS"></div>
   <p id="winP"></p>
   <button class="go" id="goNext">Avanti</button>
-  <button class="go go2" id="goMain" hidden>Torna al livello</button>
+  <button class="go2" id="goMenu">Torna al menu</button>
 </div></div>
+<div class="win" id="entra"><form class="card modulo" id="fEntra" role="dialog" aria-modal="true" aria-labelledby="eTitolo" novalidate>
+  <h2 id="eTitolo">Entra con il tuo nome</h2>
+  <p id="eSotto"></p>
+  <label>Nome<input id="eNome" name="username" autocomplete="username" maxlength="20" autocapitalize="words" spellcheck="false" required></label>
+  <label>Codice segreto<input id="eCodice" name="password" type="password" autocomplete="current-password" maxlength="40" required></label>
+  <label id="eRipetiL" hidden>Ripeti il codice segreto<input id="eRipeti" type="password" autocomplete="new-password" maxlength="40"></label>
+  <p class="errore" id="eErr" role="alert"></p>
+  <button class="go" id="eVai" type="submit">Entra</button>
+  <button class="go2" id="eAnnulla" type="button">Annulla</button>
+</form></div>
 <script src="parole-1.js"></script>
 <script src="parole-2.js"></script>
 <script src="parole-3.js"></script>
@@ -212,6 +292,6 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
 <script src="parole-37.js"></script>
 <script src="parole-38.js"></script>
 <script src="parole-due.js"></script>
-<script src="gioco.js?v=3"></script>
+<script src="gioco.js?v=4a9f9d0ab3"></script>
 </body>
 </html>

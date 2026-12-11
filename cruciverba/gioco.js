@@ -1,7 +1,18 @@
 {
 const CAT={v:'Vita di tutti i giorni',f:'Cibo',a:'Natura',g:'Videogiochi',t:'Informatica',c:'Sport',n:'Napoli',l:'Letteratura',h:'Storia',p:'Filosofia',r:'Arte',b:'Biologia',k:'Chimica',y:'Fisica',x:'Matematica',w:'Geografia',m:'Musica',z:'Cinema e TV',o:'Social',i:'Italiano',e:'Enigmistica',s:'Spazio',u:'Medicina',j:'Mitologia',d:'Diritto e società',q:'Economia e lavoro',mo:'Motori',tc:'Tecnologia',re:'Religioni',li:'Lingue straniere',ms:'Moda',te:'Terra e clima',fu:'Fumetti e anime',gi:'Giochi e hobby',tr:'Viaggi e trasporti',ps:'Psicologia'};
 const KOL={v:'#e8772e',f:'#d42a40',a:'#2e9e5b',g:'#7a4fd0',t:'#138a8a',c:'#2e9e5b',n:'#1a45a6',l:'#b7791f',h:'#8a5a2b',p:'#5b6b8c',r:'#c2417a',b:'#d42a40',k:'#138a8a',y:'#2d5fca',x:'#1a45a6',w:'#2e9e5b',m:'#c2417a',z:'#e8772e',o:'#7a4fd0',i:'#b7791f',e:'#5b6b8c',s:'#2d5fca',u:'#d42a40',j:'#b7791f',d:'#5b6b8c',q:'#8a5a2b',mo:'#d42a40',tc:'#138a8a',re:'#7a4fd0',li:'#1a45a6',ms:'#c2417a',te:'#2e9e5b',fu:'#e8772e',gi:'#7a4fd0',tr:'#2d5fca',ps:'#5b6b8c'};
-const KEY='cruciverba-v1';
+const KEY='cruciverba-v1';          // progressi senza nome; con un nome: KEY+'@'+nome
+const KP='cruciverba-profilo';      // {nome,gettone} di chi gioca su questo dispositivo
+const GIOCO='cruciverba';
+// I salvataggi con il nome vanno nell'app dell'archivio: il suo indirizzo (tunnel) cambia a ogni
+// riavvio e l'app lo scrive qui. Solo per le prove in locale si può passare ?archivio=http://127.0.0.1:porta
+const INDIRIZZO='https://pcantonio180-beep.github.io/archivio/indirizzo.json';
+const IN_LOCALE=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const PROVA_ARCHIVIO=(()=>{if(!IN_LOCALE)return null;
+  const a=new URLSearchParams(location.search).get('archivio');return a&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(a)?a:null})();
+// il nome si usa solo sul sito (e nelle prove in locale); altrove i progressi restano sul dispositivo
+const CON_NOME=location.hostname==='pcantonio180-beep.github.io'||IN_LOCALE;
+const NOME=/^[\p{L}\p{N}](?:[\p{L}\p{N}_ .'-]*[\p{L}\p{N}])?$/u;
 const $=id=>document.getElementById(id);
 
 // banca parole: la stessa parola può avere più definizioni (righe ripetute, anche in file diversi)
@@ -15,11 +26,12 @@ BANK.push(by[w]={t:a.t,cat:a.cat,w,clue:a.clue,alt:[a]});}}
 // Come nelle riviste, si evita una definizione che contiene un'altra parola dello stesso schema.
 const toks=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().split(/[^A-Z]+/);
 function pickClue(e,T,R,used,grid){const ok=[];e.alt.forEach((a,i)=>{if(a.t<=T)ok.push(i)});if(!ok.length)ok.push(0);
-  if(ok.length<2)return[e.alt[ok[0]],null];const last=used&&used['~'+e.w];
-  let s=last==null?Math.floor(R()*ok.length):ok.findIndex(j=>j>last);if(s<0)s=0;
+  if(ok.length<2)return[e.alt[ok[0]],null];const v=used&&used['~'+e.w];
+  // used['~parola'] conta le volte che la parola è uscita e cresce sempre (tra due dispositivi vale il più alto)
+  const c=typeof v==='number'?v+1:Math.floor(R()*ok.length),s=c%ok.length;
   const bad=i=>grid&&toks(e.alt[i].clue).some(t=>t.length>2&&grid.has(t));
-  for(let k=0;k<ok.length;k++){const i=ok[(s+k)%ok.length];if(!bad(i))return[e.alt[i],i]}
-  return[e.alt[ok[s]],ok[s]]}
+  for(let k=0;k<ok.length;k++){const i=ok[(s+k)%ok.length];if(!bad(i))return[e.alt[i],c+k]}
+  return[e.alt[ok[s]],c]}
 
 // parole di due lettere: definizione vera se c'è, altrimenti un pezzo di un'altra parola, come nelle riviste
 // («Le prime due lettere di...», «Gli estremi di...», «Le vocali di...»)
@@ -112,23 +124,44 @@ function generate(L,seed,used){
   return{L,W:Q,H:Q,words,sq:1};
 }
 
-// stato
-let S={level:1,stars:{},used:{},cur:null,tip:1};
+// stato: il livello in corso (cur, con il suo schema), le stelle di ogni livello, le parole già uscite (used),
+// quando è cambiato il livello in corso (agg) e l'impronta delle parole uscite che ha l'archivio (uv)
+const vuoto=()=>({level:1,stars:{},used:{},cur:null,tip:1,agg:0});
+let S=vuoto(),P=null;
 let pz,sol,cw,sel={i:0,d:'h'},timer=null,saveT=0;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(typeof programma==='function')programma()};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.level)return s}catch(e){}return null};
+const chiaveS=()=>P?KEY+'@'+P.nome.toLowerCase():KEY;
+const save=()=>{try{localStorage.setItem(chiaveS(),JSON.stringify(S))}catch(e){}};
+const load=k=>{try{const s=JSON.parse(localStorage.getItem(k)||'null');if(s&&s.level)return s}catch(e){}return null};
+const leggiP=()=>{try{const p=JSON.parse(localStorage.getItem(KP)||'null');if(p&&typeof p.nome==='string'&&p.nome)return{nome:p.nome,gettone:typeof p.gettone==='string'?p.gettone:''}}catch(e){}return null};
+const salvaP=()=>{try{P?localStorage.setItem(KP,JSON.stringify(P)):localStorage.removeItem(KP)}catch(e){}};
 const total=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+const curBuono=(c,L)=>!!(c&&c.pz&&c.pz.L===L&&c.pz.sq&&Array.isArray(c.pz.words)&&c.pz.words.length&&Array.isArray(c.fill)&&c.fill.length===c.pz.W*c.pz.H&&Array.isArray(c.rev)&&Array.isArray(c.bad));
 
-function newPuzzle(L,reseed){
-  // un livello già passato si rigioca sempre con uno schema nuovo; le sue parole contano come uscite adesso (S.level),
-  // così non tornano subito nei livelli nuovi
-  const q=Math.max(L,S.level);if(L<S.level)reseed=true;
+// cambiamenti da mandare all'archivio: modifiche (livello in corso e stelle) e usate (parole uscite, mandate a parte
+// perché sono tante: alla prima sincronizzazione e poi solo quando cambiano). agg conta le modifiche: ognuna vale
+// uno più di tutte quelle già viste, anche arrivate da altri dispositivi. A pari livello vince chi ne ha di più, così
+// un telefono o un PC rimasto indietro (riaperto senza aver ancora ricevuto le novità) non cancella quello fatto
+// altrove, e gli orologi dei dispositivi non contano.
+let modifiche=0,inviate=0,usate=1,usateInviate=0,aggVisto=0;
+function cambiato(){S.agg=aggVisto+1;aggVisto=S.agg;modifiche++}
+// le parole di uno schema tra quelle uscite (anche se lo schema arriva da un altro dispositivo); true se ne mancava qualcuna
+function segnaUsate(c){const L=c.pz.L;let n=0;const metti=(k,v)=>{if(typeof v==='number'&&!(S.used[k]>=v)){S.used[k]=v;n++}};
+  for(const w of c.pz.words)if(!w.two){metti(w.w,L);metti('~'+w.w,w.ci)}else if(w.td)metti('#'+w.w,L);
+  return n>0}
+
+// auto: schema fatto dal gioco da solo (aprendo il livello dopo uno finito, o se manca), non da chi gioca: ha agg 0,
+// così se l'archivio ha già uno schema giocato per lo stesso livello (da un altro dispositivo) vince quello
+function newPuzzle(L,reseed,auto){
   const seed=(L*7919+(reseed?Math.floor(Math.random()*1e9):(S.seedBase||(S.seedBase=Math.floor(Math.random()*1e9)))))>>>0;
   const p=generate(L,seed,S.used);
-  for(const w of p.words)if(!w.two){S.used[w.w]=q;if(w.ci!=null)S.used['~'+w.w]=w.ci}else if(w.td)S.used['#'+w.w]=q;
-  S.cur={pz:p,fill:Array(p.W*p.H).fill(''),rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:false};
+  S.cur={pz:p,fill:Array(p.W*p.H).fill(''),rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:false};segnaUsate(S.cur);
+  usate++;if(auto){S.agg=0;modifiche++}else cambiato();
   save();
 }
+// il livello da giocare: se manca lo schema lo fa, se l'ultimo è finito passa al successivo
+function prepara(){
+  if(!curBuono(S.cur,S.level))newPuzzle(S.level,false,true);
+  if(S.cur.done){S.level=S.cur.pz.L+1;newPuzzle(S.level,false,true)}}
 
 function setup(){
   pz=S.cur.pz;sol=Array(pz.W*pz.H).fill('');cw=Array(pz.W*pz.H).fill(null).map(()=>({}));
@@ -144,7 +177,7 @@ function setup(){
 
 // schemi grandi: caselle mai sotto i 28px (si scorre), più i tasti + e − per lo zoom
 let zoom=1;
-function size(){if(!pz)return;const r=$('wrap').getBoundingClientRect(),big=pz.W>13||pz.H>13;
+function size(){if(!pz||!$('gioco').classList.contains('on'))return;const r=$('wrap').getBoundingClientRect(),big=pz.W>13||pz.H>13;
   const fit=Math.floor(Math.min((r.width-12-(pz.W-1))/pz.W,(r.height-12-(pz.H-1))/pz.H));
   const c=Math.round(Math.max(12,Math.min(64,Math.max(big?28:22,Math.min(56,fit))*zoom)));
   const b=$('board');b.style.setProperty('--c',c+'px');b.classList.toggle('tiny',c<20);
@@ -216,35 +249,156 @@ const STAR=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2.6l
 const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function win(){const c=S.cur;c.done=true;const pen=c.hl+c.hw*3,st=pen===0?3:pen<=3?2:1;
   S.stars[pz.L]=Math.max(S.stars[pz.L]||0,st);S.tip=0;
-  save();draw();
+  cambiato();save();programma(0);draw();
   $('board').classList.add('win');if(pz.words.length<=20)$('board').classList.add('anim');
-  setTimeout(()=>{$('winT').textContent=`Livello ${pz.L} completato`;$('winS').innerHTML=STAR(st>=1)+STAR(st>=2)+STAR(st>=3);
+  setTimeout(()=>{if(S.cur!==c||!$('gioco').classList.contains('on'))return;
+    $('winT').textContent=`Livello ${pz.L} completato`;$('winS').innerHTML=STAR(st>=1)+STAR(st>=2)+STAR(st>=3);
     const aiuti=c.hl+c.hw;$('winP').textContent=`Tempo ${fmt(c.t)} · ${aiuti?aiuti+(aiuti===1?' aiuto':' aiuti'):'nessun aiuto'}`+(st<3?' · senza aiuti prendi 3 stelle':'');
-    $('goNext').textContent=`Avanti: livello ${pz.L+1}`;
-    const tm=$('goMain');tm.hidden=!(pz.L+1<S.level);tm.textContent=`Torna al livello ${S.level}`;   // dopo aver rigiocato un livello vecchio
-    $('win').classList.add('on');$('goNext').focus()},650)}
-function goNext(){$('win').classList.remove('on');const n=pz.L+1;if(n>S.level)S.level=n;vaiA(n)}
-// Livelli: si sblocca uno alla volta (S.level = il più avanti); quelli finiti si rigiocano con uno schema nuovo.
-// Mentre se ne rigioca uno vecchio, la partita del livello più avanti resta da parte in S.main.
-function vaiA(L){if(!(L>=1&&L<=S.level))return;$('livelli').classList.remove('on');
-  if(S.cur&&S.cur.pz&&L===S.cur.pz.L&&!S.cur.done){setup();return}
-  if(S.cur&&S.cur.pz&&S.cur.pz.L===S.level&&!S.cur.done)S.main=S.cur;
-  if(L===S.level&&S.main&&S.main.pz&&S.main.pz.L===L){S.cur=S.main;delete S.main;save()}
-  else newPuzzle(L);
-  setup();$('tim').textContent=fmt(S.cur.t);$('board').classList.toggle('win',!!S.cur.done)}
-function disegnaLivelli(){const fino=S.level+5,ora=pz?pz.L:S.level;let h='';
-  for(let L=1;L<=fino;L++){const st=S.stars[L]||0,aperto=L<=S.level;
-    h+=`<button class="lv${L===ora?' ora':''}" data-l="${L}" ${aperto?'':'disabled'} aria-label="Livello ${L}${aperto?'':' (bloccato)'}"><span class="num">${L}</span><span class="stelle">${aperto&&L<S.level?STAR(st>=1)+STAR(st>=2)+STAR(st>=3):aperto?'<small>da fare</small>':'<small>🔒</small>'}</span></button>`}
-  $('lvgrid').innerHTML=h}
-function apriLivelli(){disegnaLivelli();$('sheet').classList.remove('on');$('livelli').classList.add('on');
-  const b=$('lvgrid').querySelector('.ora');if(b)b.scrollIntoView({block:'center'})}
+    $('goNext').textContent=`Avanti: livello ${pz.L+1}`;$('win').classList.add('on');$('goNext').focus()},650)}
+function goNext(){$('win').classList.remove('on');
+  if(S.cur&&S.cur.done){S.level=S.cur.pz.L+1;newPuzzle(S.level,false,true);programma(2000)}
+  setup();$('tim').textContent=fmt(S.cur.t)}
 
 let tT=0;function toast(m,ms=2600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
-function persist(){clearTimeout(saveT);saveT=setTimeout(save,300)}
+function persist(){cambiato();clearTimeout(saveT);saveT=setTimeout(save,300);programma(Date.now()-rete.ora>30000?500:15000)}
 
-function restart(){S.cur.fill=S.cur.fill.map(()=>'');S.cur.rev=[];S.cur.bad=[];S.cur.done=false;$('sheet').classList.remove('on');save();setup()}
+function restart(){S.cur.fill=S.cur.fill.map(()=>'');S.cur.rev=[];S.cur.bad=[];S.cur.done=false;$('sheet').classList.remove('on');cambiato();save();programma(2000);setup()}
+function reshuffle(){newPuzzle(pz.L,true);$('sheet').classList.remove('on');setup();programma(2000);toast('Nuovo schema per il livello '+pz.L)}
+
+// ------------------------------------------------- menu: il Cruciverba infinito e le modalità in arrivo
+function vai(id){
+  if(id!=='gioco'&&$('gioco').classList.contains('on')){save();programma(300)}   // uscendo dal gioco si salva subito
+  for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);
+  $('sheet').classList.remove('on');$('win').classList.remove('on');$('entra').classList.remove('on');tentativo++;
+  if(id!=='gioco'){clearInterval(timer);timer=null}}
+function home(){vai('home');disegnaHome()}
+function disegnaHome(){disegnaProfilo();
+  const lv=S.cur&&S.cur.done&&S.cur.pz&&S.cur.pz.L===S.level?S.level+1:S.level;
+  $('hLivello').textContent='Livello '+lv;$('hStelle').textContent=total();
+  $('notaSalva').textContent=CON_NOME&&!P?'Senza nome i progressi restano solo su questo dispositivo.':''}
+function gioca(){prepara();vai('gioco');setup();$('tim').textContent=fmt(S.cur.t);clearInterval(timer);timer=setInterval(tick,1000);
+  if(modifiche!==inviate||usate!==usateInviate)programma(2000)}
+
+// ------------------------------------------------- salvataggi nell'archivio, con il nome di chi gioca
+// Senza nome i progressi stanno solo qui (localStorage). Con un nome e un codice segreto vanno anche nell'app
+// dell'archivio: entrando, i progressi di questo dispositivo si uniscono a quelli già salvati; poi ogni cambiamento
+// parte dopo qualche secondo (subito a fine livello e uscendo). Vince il livello più avanti (a pari livello quello
+// cambiato per ultimo), le stelle restano le migliori: così si gioca sul telefono e sul PC senza perdere niente.
+let base=null;
+const rete={stato:'',ora:0,timer:0,alle:0,inviando:false,ancora:false,attesa:5000};
+function conTempo(url,opz,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opz,signal:c.signal}).finally(()=>clearTimeout(t))}
+async function trovaArchivio(nuovo){
+  if(PROVA_ARCHIVIO)return PROVA_ARCHIVIO;
+  if(base&&!nuovo)return base;
+  const j=await(await conTempo(INDIRIZZO+'?t='+Date.now(),{cache:'no-store'},10000)).json();
+  if(!j||typeof j.url!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url))throw new Error('indirizzo');
+  return base=j.url}
+async function chiama(azione,corpo){   // POST con testo semplice: niente richiesta OPTIONS; se il tunnel è cambiato riprova
+  let errore;
+  for(let giro=0;giro<2;giro++){
+    try{const b=await trovaArchivio(giro>0);
+      const r=await conTempo(b+'/api/giochi/'+azione,{method:'POST',body:JSON.stringify({gioco:GIOCO,...corpo}),cache:'no-store',credentials:'omit'},20000);
+      if((r.headers.get('content-type')||'').includes('application/json')){const j=await r.json();j.codice=r.status;return j}
+      errore=new Error('risposta '+r.status)}
+    catch(e){errore=e}}
+  throw errore}
+function programma(ms){if(!P||!P.gettone)return;const quando=Date.now()+ms;if(rete.timer&&rete.alle<=quando)return;
+  clearTimeout(rete.timer);rete.alle=quando;rete.timer=setTimeout(()=>{rete.timer=0;sincronizza()},ms)}
+const perArchivio=conUsate=>{const d={level:S.level,stars:S.stars,cur:S.cur,seedBase:S.seedBase||0,agg:S.agg||0,tip:S.tip};if(conUsate)d.used=S.used;return d};
+async function sincronizza(){
+  if(!P||!P.gettone)return;
+  if(rete.inviando){rete.ancora=true;return}
+  rete.inviando=true;rete.ancora=false;clearTimeout(rete.timer);rete.timer=0;segnaRete('salvo');
+  const m=modifiche,u=usate,conUsate=usate!==usateInviate,p=P;
+  try{const r=await chiama('sincronizza',{nome:p.nome,gettone:p.gettone,dati:perArchivio(conUsate),uv:S.uv||''});
+    if(P!==p)return;   // nel frattempo è uscito
+    if(r.codice===200&&r.dati){inviate=m;if(conUsate)usateInviate=u;adotta(r.dati);rete.attesa=5000;segnaRete('ok');
+      if(modifiche!==inviate||usate!==usateInviate)programma(3000)}
+    else if(r.codice===401){P.gettone='';salvaP();segnaRete('');if($('home').classList.contains('on'))disegnaProfilo()}
+    else throw new Error(r.errore||'risposta '+r.codice)}
+  catch(e){if(P===p){segnaRete('fuori');clearTimeout(rete.timer);rete.alle=Date.now()+rete.attesa;
+    rete.timer=setTimeout(()=>{rete.timer=0;sincronizza()},rete.attesa);rete.attesa=Math.min(rete.attesa*2,300000)}}
+  finally{rete.inviando=false;if(rete.ancora)programma(1000)}}
+function faro(){   // pagina chiusa o nascosta: l'ultimo salvataggio parte anche se la pagina se ne va (senza le parole uscite)
+  if(!P||!P.gettone||!base&&!PROVA_ARCHIVIO||modifiche===inviate)return;
+  try{navigator.sendBeacon((PROVA_ARCHIVIO||base)+'/api/giochi/sincronizza',JSON.stringify({gioco:GIOCO,nome:P.nome,gettone:P.gettone,dati:perArchivio(false),uv:S.uv||''}))}catch(e){}}
+// quanto è avanti uno stato: livello (finito conta mezzo livello in più), poi se ha lo schema, poi quante modifiche (agg)
+const posto=d=>[(d.level||0)*2+(d.cur&&d.cur.done?1:0),d.cur?1:0,d.agg||0];
+function piuAvanti(a,b){const x=posto(a),y=posto(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false}
+// a pari posto vince quello dell'archivio (come fa l'archivio), se lo schema o le lettere sono diversi
+const firma=c=>c&&c.pz&&Array.isArray(c.pz.words)?JSON.stringify([c.pz.L,c.pz.words.map(w=>w.w+' '+w.x+' '+w.y+' '+w.d),c.fill,!!c.done]):'';
+function adotta(srv){   // quello che rimanda l'archivio, unito a quello di qui
+  if(!srv||typeof srv!=='object'||!(srv.level>=1))return;
+  aggVisto=Math.max(aggVisto,srv.agg||0);
+  const prima=S.cur;
+  if(piuAvanti(srv,S)||!piuAvanti(S,srv)&&firma(srv.cur)!==firma(S.cur)){
+    S.level=srv.level;S.cur=curBuono(srv.cur,srv.level)?srv.cur:null;S.agg=srv.agg||0;if(srv.seedBase)S.seedBase=srv.seedBase;
+    if(S.cur&&segnaUsate(S.cur))usate++}
+  for(const k in srv.stars||{}){const v=srv.stars[k];if(typeof v==='number'&&v>(S.stars[k]||0))S.stars[k]=v}
+  if(srv.used&&typeof srv.used==='object')for(const k in srv.used){const v=srv.used[k];if(typeof v==='number'&&!(S.used[k]>=v))S.used[k]=v}
+  if(typeof srv.uv==='string')S.uv=srv.uv;
+  if(srv.tip===0)S.tip=0;
+  save();
+  if($('gioco').classList.contains('on')){
+    if(S.cur!==prima){$('win').classList.remove('on');prepara();setup();$('tim').textContent=fmt(S.cur.t);toast('Progressi aggiornati da un altro dispositivo.',3600)}
+    else $('tot').textContent=total()}
+  else if($('home').classList.contains('on'))disegnaHome()}
+const ora2=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+function testoRete(){return rete.stato==='salvo'?'Salvataggio nell\'archivio…':rete.stato==='ok'?'Salvato nell\'archivio alle '+ora2(rete.ora):
+  rete.stato==='fuori'?'Archivio non raggiungibile: i progressi restano qui e partono appena torna.':'I progressi si salvano nell\'archivio.'}
+function segnaRete(s){rete.stato=s;if(s==='ok')rete.ora=Date.now();const el=$('statoRete');if(el){el.textContent=testoRete();el.classList.toggle('err',s==='fuori')}}
+const IC_UTENTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+function disegnaProfilo(){if(!CON_NOME)return;const el=$('profilo');
+  if(!P){el.innerHTML=`<span class="av" aria-hidden="true">${IC_UTENTE}</span><span class="pi"><b>Salva i progressi con il tuo nome</b><small>Così li ritrovi su ogni telefono e computer.</small></span><span class="az"><button class="btn pieno" id="apriEntra">Entra</button></span>`;return}
+  const ini=esc([...P.nome][0].toUpperCase());
+  if(!P.gettone){el.innerHTML=`<span class="av" aria-hidden="true">${ini}</span><span class="pi"><b>${esc(P.nome)}</b><small class="err">Entra di nuovo con il tuo codice per salvare nell'archivio.</small></span><span class="az"><button class="btn pieno" id="apriEntra">Entra</button><button class="btn" id="esci">Esci</button></span>`;return}
+  el.innerHTML=`<span class="av" aria-hidden="true">${ini}</span><span class="pi"><b>Ciao, ${esc(P.nome)}</b><small id="statoRete" role="status" class="${rete.stato==='fuori'?'err':''}">${testoRete()}</small></span><span class="az"><button class="btn" id="esci">Esci</button></span>`}
+
+// finestra per entrare (o creare il profilo la prima volta)
+let modo='entra',tentativo=0;   // tentativo: ogni finestra aperta o chiusa e ogni schermata nuova annullano la risposta in arrivo
+function impostaModo(){const c=modo==='crea';$('eRipetiL').hidden=!c;$('eTitolo').textContent=c?'Nuovo profilo':'Entra con il tuo nome';
+  $('eSotto').textContent=c?`Nessuno usa ancora «${$('eNome').value.replace(/\s+/g,' ').trim()}»: ripeti il codice segreto e il profilo è tuo.`:'Scrivi il tuo nome e un codice segreto che scegli tu. La prima volta il profilo si crea qui.';
+  $('eVai').textContent=c?'Crea il profilo':'Entra';$('eCodice').setAttribute('autocomplete',c?'new-password':'current-password')}
+function apriEntra(){tentativo++;$('eVai').disabled=false;modo='entra';$('eNome').value=P?P.nome:'';$('eCodice').value='';$('eRipeti').value='';$('eErr').textContent='';impostaModo();
+  $('entra').classList.add('on');($('eNome').value?$('eCodice'):$('eNome')).focus()}
+function chiudiEntra(){tentativo++;$('entra').classList.remove('on');const b=$('apriEntra');if(b)b.focus()}
+async function inviaEntra(){
+  const nome=$('eNome').value.replace(/\s+/g,' ').trim(),codice=$('eCodice').value,err=$('eErr'),b=$('eVai');
+  if(nome.length<2||nome.length>20||!NOME.test(nome)){err.textContent='Il nome deve avere da 2 a 20 caratteri: lettere, cifre e spazi.';$('eNome').focus();return}
+  if(codice.length<4||codice.length>40){err.textContent='Il codice segreto deve avere da 4 a 40 caratteri.';$('eCodice').focus();return}
+  if(modo==='crea'&&$('eRipeti').value!==codice){err.textContent='I due codici non sono uguali.';$('eRipeti').focus();return}
+  const t=++tentativo,mio=!P||P.nome.toLowerCase()===nome.toLowerCase();
+  err.textContent='';b.disabled=true;b.textContent='Un attimo…';
+  try{const r=await chiama('entra',{nome,codice,crea:modo==='crea',dati:mio?perArchivio(true):null});
+    if(t!==tentativo)return;   // finestra chiusa nel frattempo: come se non avesse chiesto niente
+    if(r.codice===200&&r.gettone)return entrato(r);
+    if(r.codice===404&&r.nuovo){modo='crea';impostaModo();$('eRipeti').focus();return}
+    err.textContent=r.errore||'Qualcosa non va: riprova.'}
+  catch(e){if(t===tentativo)err.textContent='L\'archivio non risponde adesso: riprova tra un minuto.'}
+  finally{if(t===tentativo){b.disabled=false;b.textContent=modo==='crea'?'Crea il profilo':'Entra'}}}
+function entrato(r){
+  const eraOspite=!P;
+  P={nome:r.nome,gettone:r.gettone};salvaP();
+  const qui=load(chiaveS());                         // quello che questo profilo aveva già su questo dispositivo
+  S=Object.assign(vuoto(),qui||{});S.used=S.used||{};S.stars=S.stars||{};aggVisto=Math.max(aggVisto,S.agg||0);
+  const u0=usate;adotta(r.dati);                     // + l'archivio (dove ora ci sono anche i progressi fatti senza nome)
+  if(qui){modifiche++;usate++}else{inviate=modifiche;if(usate===u0)usateInviate=usate}
+  save();if(eraOspite){try{localStorage.removeItem(KEY)}catch(e){}}
+  $('eCodice').value='';$('eRipeti').value='';
+  rete.stato='ok';rete.ora=Date.now();chiudiEntra();disegnaHome();programma(1500)}
+async function esci(){if(!P)return;const p=P;tentativo++;
+  clearTimeout(saveT);save();                                     // le ultime lettere restano nel profilo, qui
+  const ultimo=p.gettone?perArchivio(usate!==usateInviate):null;  // e partono per l'archivio in sottofondo
+  P=null;salvaP();clearTimeout(rete.timer);rete.timer=0;rete.stato='';
+  S=Object.assign(vuoto(),load(KEY)||{});S.used=S.used||{};S.stars=S.stars||{};aggVisto=S.agg||0;usate=1;usateInviate=0;
+  if($('gioco').classList.contains('on'))home();else disegnaHome();
+  const b=$('apriEntra');if(b)b.focus();
+  if(ultimo){try{await chiama('sincronizza',{nome:p.nome,gettone:p.gettone,dati:ultimo,uv:''})}catch(e){}
+    chiama('esci',{nome:p.nome,gettone:p.gettone}).catch(()=>{})}}
 
 // tastiera
+// index.html di prima rimasto nel browser insieme al gioco.js nuovo: si ricarica una volta sola
+if(!$('home')){try{if(!sessionStorage.getItem('cruciverba-ricarica')){sessionStorage.setItem('cruciverba-ricarica','1');location.reload()}}catch(e){}}
 $('kb').innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM-'].map(r=>`<div class="r">${[...r].map(c=>c==='-'?'<button class="del" data-k="del" aria-label="Cancella"><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>':`<button data-k="${c}">${c}</button>`).join('')}</div>`).join('');
 $('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k==='del'?back():type(b.dataset.k)});
 $('board').addEventListener('click',e=>{const el=e.target.closest('.cell');if(!el||!el.dataset.k||S.cur.done)return;const k=+el.dataset.k;
@@ -254,14 +408,29 @@ $('clueTxt').addEventListener('click',()=>{const o=sel.d==='h'?'v':'h';if(cw[sel
 $('prev').addEventListener('click',()=>nextWord(-1));$('next').addEventListener('click',()=>nextWord(1));
 $('hLetter').addEventListener('click',hintLetter);$('hWord').addEventListener('click',hintWord);$('hCheck').addEventListener('click',check);
 $('openList').addEventListener('click',()=>$('sheet').classList.add('on'));$('closeList').addEventListener('click',()=>$('sheet').classList.remove('on'));
-for(const id of['reset1','reset2'])$(id).addEventListener('click',restart);for(const id of['lvl','apriLiv1','apriLiv2'])$(id).addEventListener('click',apriLivelli);$('chiudiLiv').addEventListener('click',()=>$('livelli').classList.remove('on'));
-$('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)vaiA(+b.dataset.l)});
-$('goNext').addEventListener('click',goNext);$('goMain').addEventListener('click',()=>{$('win').classList.remove('on');vaiA(S.level)});
+for(const id of['reset1','reset2'])$(id).addEventListener('click',restart);for(const id of['new1','new2'])$(id).addEventListener('click',reshuffle);
+$('goNext').addEventListener('click',goNext);$('goMenu').addEventListener('click',home);
 $('zIn').addEventListener('click',()=>{zoom=Math.min(zoom*1.25,2.4);size();seeCur()});
 $('zOut').addEventListener('click',()=>{zoom=Math.max(zoom*.8,.3);size();seeCur()});
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if($('win').classList.contains('on')){if(e.key==='Enter'){e.preventDefault();goNext()}return}
-  for(const id of['sheet','livelli'])if($(id).classList.contains('on')){if(e.key==='Escape')$(id).classList.remove('on');return}
+// tasto «indietro» del telefono (nell'app): chiude la finestra aperta, poi torna al menu
+window.indietro=()=>{
+  if($('entra').classList.contains('on')){chiudiEntra();return true}
+  if($('sheet').classList.contains('on')){$('sheet').classList.remove('on');return true}
+  if(!$('home').classList.contains('on')){home();return true}
+  return false};
+$('aInfinito').addEventListener('click',gioca);$('toHome').addEventListener('click',home);
+$('profilo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='apriEntra')apriEntra();else if(b.id==='esci')esci()});
+$('fEntra').addEventListener('submit',e=>{e.preventDefault();inviaEntra()});
+$('eAnnulla').addEventListener('click',chiudiEntra);
+$('eNome').addEventListener('input',()=>{if(modo==='crea'){modo='entra';impostaModo()}});
+$('entra').addEventListener('keydown',e=>{if(e.key==='Escape')chiudiEntra()});
+$('entra').addEventListener('click',e=>{if(e.target===$('entra'))chiudiEntra()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();faro()}else programma(500)});
+window.addEventListener('online',()=>programma(1000));
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!$('gioco').classList.contains('on'))return;
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if($('win').classList.contains('on')){if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('#win button'))){e.preventDefault();goNext()}return}
+  if($('sheet').classList.contains('on')){if(e.key==='Escape')$('sheet').classList.remove('on');return}
   const k=e.key;if(/^[a-zA-Z]$/.test(k)){e.preventDefault();type(k.toUpperCase())}
   else if(k==='Backspace'||k==='Delete'){e.preventDefault();back()}
   else if(k==='ArrowLeft'){e.preventDefault();move(-1,0)}else if(k==='ArrowRight'){e.preventDefault();move(1,0)}
@@ -270,67 +439,19 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
   else if(k===' '){e.preventDefault();const o=sel.d==='h'?'v':'h';if(cw[sel.i][o]!=null){sel.d=o;draw()}}});
 const ro=new ResizeObserver(size);ro.observe($('wrap'));
 
-function tick(){if(document.hidden||!S.cur||S.cur.done||$('win').classList.contains('on')||$('livelli').classList.contains('on'))return;S.cur.t++;$('tim').textContent=fmt(S.cur.t);if(S.cur.t%5===0)save()}
+// il tempo conta solo mentre si gioca e non è un cambiamento da mandare all'archivio (parte con il resto)
+function tick(){if(document.hidden||!S.cur||S.cur.done||!$('gioco').classList.contains('on')||$('win').classList.contains('on'))return;S.cur.t++;$('tim').textContent=fmt(S.cur.t);if(S.cur.t%5===0)save()}
 
 function start(data){
-  const d=data&&data.level?data:load();if(d)S=Object.assign(S,d);
-  S.used=S.used||{};if(S.recent){for(const w of S.recent)if(S.used[w]==null)S.used[w]=Math.max(0,S.level-1);delete S.recent}
-  const fatto=Math.max(0,...Object.keys(S.stars).map(Number).filter(n=>n>=1));if(fatto+1>S.level)S.level=fatto+1;
-  if(!S.cur||!S.cur.pz||S.cur.pz.L>S.level||!S.cur.pz.sq)newPuzzle(S.level);
-  if(S.cur.done){const n=S.cur.pz.L+1;if(n>S.level)S.level=n;
-    if(n===S.level&&S.main&&S.main.pz&&S.main.pz.L===n){S.cur=S.main;delete S.main}else newPuzzle(n)}
-  setup();$('tim').textContent=fmt(S.cur.t);
-  clearInterval(timer);timer=setInterval(tick,1000);
+  P=CON_NOME?leggiP():null;
+  const d=data&&data.level?data:load(chiaveS());if(d)S=Object.assign(vuoto(),d);
+  S.used=S.used||{};S.stars=S.stars||{};aggVisto=S.agg||0;
+  if(S.recent){for(const w of S.recent)if(S.used[w]==null)S.used[w]=Math.max(0,S.level-1);delete S.recent}
+  $('profilo').hidden=!CON_NOME;
+  try{sessionStorage.removeItem('cruciverba-ricarica')}catch(e){}
+  home();
+  if(P&&P.gettone)sincronizza();
 }
-
-// Salvataggi con il nome: stesso profilo (nome e codice) del Cruciverba a tema, stesso archivio.
-// Nell'archivio l'Infinito sta come argomento «infinito»: un livello per ogni livello finito, con le sue stelle.
-// La partita a metà resta solo su questo dispositivo (lo schema è generato qui).
-const KP='cruciverba-temi-profilo',GIOCO='cruciverba-temi',INDIRIZZO='https://pcantonio180-beep.github.io/archivio/indirizzo.json';
-const PROVA_ARCHIVIO=(()=>{if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return null;
-  const a=new URLSearchParams(location.search).get('archivio');return a&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(a)?a:null})();
-const leggiP=()=>{try{const p=JSON.parse(localStorage.getItem(KP)||'null');if(p&&typeof p.nome==='string'&&p.nome)return{nome:p.nome,gettone:typeof p.gettone==='string'?p.gettone:''}}catch(e){}return null};
-let P=leggiP(),base=null,inviati='',timerS=0,inviando=false;
-function conTempo(url,opz,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opz,signal:c.signal}).finally(()=>clearTimeout(t))}
-async function trovaArchivio(nuovo){
-  if(PROVA_ARCHIVIO)return PROVA_ARCHIVIO;
-  if(base&&!nuovo)return base;
-  const j=await(await conTempo(INDIRIZZO+'?t='+Date.now(),{cache:'no-store'},10000)).json();
-  if(!j||typeof j.url!=='string'||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url))throw new Error('indirizzo');
-  return base=j.url}
-async function chiama(azione,corpo){let errore;
-  for(let giro=0;giro<2;giro++){
-    try{const b=await trovaArchivio(giro>0);
-      const r=await conTempo(b+'/api/giochi/'+azione,{method:'POST',body:JSON.stringify({gioco:GIOCO,...corpo}),cache:'no-store',credentials:'omit'},20000);
-      if((r.headers.get('content-type')||'').includes('application/json')){const j=await r.json();j.codice=r.status;return j}
-      errore=new Error('risposta '+r.status)}
-    catch(e){errore=e}}
-  throw errore}
-function datiSrv(){   // l'archivio tiene al massimo 500 livelli per argomento: si mandano gli ultimi 450
-  const inf={};for(const L of Object.keys(S.stars).map(Number).filter(n=>n>=1&&n<=9999).sort((a,b)=>b-a).slice(0,450))
-    inf[L]={fill:[''],rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:true,stars:Math.min(3,S.stars[L]|0),agg:1};
-  return{v:1,temi:{infinito:inf},tip:1}}
-function disegnaSalva(){const b=$('salva');if(!b)return;
-  if(P&&P.gettone){b.textContent=P.nome;b.title='I progressi si salvano nell\'archivio con il tuo nome';b.href='../cruciverba-temi/'}
-  else{b.textContent='Salva';b.title='Entra con il tuo nome per ritrovare i progressi su ogni telefono e computer';b.href='../cruciverba-temi/#entra'}}
-function adottaSrv(srv){const inf=(srv&&srv.temi&&srv.temi.infinito)||{};let max=0;
-  for(const [l,p] of Object.entries(inf)){const L=+l;if(!(L>=1)||!p||!p.done)continue;S.stars[L]=Math.max(S.stars[L]||0,Math.min(3,p.stars|0));if(L>max)max=L}
-  if(max+1>S.level&&!$('win').classList.contains('on')){const prima=S.level;S.level=max+1;delete S.main;   // da un altro dispositivo: più avanti
-    if(S.cur.pz.L>=prima){newPuzzle(S.level);setup();$('tim').textContent=fmt(S.cur.t)}else $('tot').textContent=total()}
-  else $('tot').textContent=total();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-async function sincronizza(forza){
-  timerS=0;P=leggiP();disegnaSalva();if(!P||!P.gettone||inviando)return;
-  const d=datiSrv(),firma=JSON.stringify(d);if(firma===inviati&&!forza)return;
-  inviando=true;const p=P;
-  try{const r=await chiama('sincronizza',{nome:p.nome,gettone:p.gettone,dati:d});
-    if(r.codice===200&&r.dati){inviati=firma;adottaSrv(r.dati)}
-    else if(r.codice===401){P.gettone='';try{localStorage.setItem(KP,JSON.stringify(P))}catch(e){}disegnaSalva()}}
-  catch(e){timerS=setTimeout(()=>sincronizza(),60000)}   // archivio spento o tunnel cambiato: riprova tra un minuto
-  finally{inviando=false}}
-function programma(){if(!timerS&&P&&P.gettone)timerS=setTimeout(()=>sincronizza(),3000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizza(true)});
-window.__cruci={generate,BANK,params,TWO,CFG};
+window.__cruci={generate,BANK,params,TWO,CFG,S:()=>S,P:()=>P,gioca,home};
 start({});
-disegnaSalva();sincronizza(true);
 }
