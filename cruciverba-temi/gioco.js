@@ -261,7 +261,8 @@ function entrato(r){
   S=Object.assign(vuoto(),load(chiaveS())||{});   // quello che questo profilo aveva già qui
   adotta(r.dati);save();                          // + l'archivio (dove ora ci sono anche i progressi fatti senza nome)
   if(eraOspite){try{localStorage.removeItem(KEY)}catch(e){}}
-  rete.stato='ok';rete.ora=Date.now();chiudiEntra();disegnaHome();programma(1500)}
+  rete.stato='ok';rete.ora=Date.now();chiudiEntra();disegnaHome();programma(1500)
+  if(location.hash==='#entra')setTimeout(()=>{location.href='../cruciverba/'},1200)}   // era venuto dal «Salva» del Cruciverba infinito: ci torna
 async function esci(){if(!P)return;const p=P;
   if(p.gettone){await sincronizza();chiama('esci',{nome:p.nome,gettone:p.gettone}).catch(()=>{})}
   P=null;salvaP();clearTimeout(rete.timer);rete.timer=0;rete.stato='';ultimo=null;

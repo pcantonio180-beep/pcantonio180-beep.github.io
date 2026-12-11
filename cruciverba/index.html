@@ -100,6 +100,7 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
 .stars svg:nth-child(3){animation-delay:.3s}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
 .go{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--cob);color:#fff;font-weight:700;font-size:19px;box-shadow:0 4px 0 #0b2a70}
+.go2{margin-top:10px;background:#fff;color:var(--cob);border:2px solid var(--cob);box-shadow:none}.go[hidden]{display:none}
 @media (min-width:900px){
 .main{grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr)}
 .side{display:flex}
@@ -170,6 +171,7 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
   <div class="stars" id="winS"></div>
   <p id="winP"></p>
   <button class="go" id="goNext">Avanti</button>
+  <button class="go go2" id="goMain" hidden>Torna al livello</button>
 </div></div>
 <script src="parole-1.js"></script>
 <script src="parole-2.js"></script>
@@ -210,6 +212,6 @@ button:focus-visible{outline:3px solid var(--lim);outline-offset:2px}
 <script src="parole-37.js"></script>
 <script src="parole-38.js"></script>
 <script src="parole-due.js"></script>
-<script src="gioco.js?v=2"></script>
+<script src="gioco.js?v=3"></script>
 </body>
 </html>

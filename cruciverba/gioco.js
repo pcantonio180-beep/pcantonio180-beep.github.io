@@ -120,9 +120,12 @@ const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&
 const total=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
 
 function newPuzzle(L,reseed){
+  // un livello già passato si rigioca sempre con uno schema nuovo; le sue parole contano come uscite adesso (S.level),
+  // così non tornano subito nei livelli nuovi
+  const q=Math.max(L,S.level);if(L<S.level)reseed=true;
   const seed=(L*7919+(reseed?Math.floor(Math.random()*1e9):(S.seedBase||(S.seedBase=Math.floor(Math.random()*1e9)))))>>>0;
   const p=generate(L,seed,S.used);
-  for(const w of p.words)if(!w.two){S.used[w.w]=L;if(w.ci!=null)S.used['~'+w.w]=w.ci}else if(w.td)S.used['#'+w.w]=L;
+  for(const w of p.words)if(!w.two){S.used[w.w]=q;if(w.ci!=null)S.used['~'+w.w]=w.ci}else if(w.td)S.used['#'+w.w]=q;
   S.cur={pz:p,fill:Array(p.W*p.H).fill(''),rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:false};
   save();
 }
@@ -217,7 +220,9 @@ function win(){const c=S.cur;c.done=true;const pen=c.hl+c.hw*3,st=pen===0?3:pen<
   $('board').classList.add('win');if(pz.words.length<=20)$('board').classList.add('anim');
   setTimeout(()=>{$('winT').textContent=`Livello ${pz.L} completato`;$('winS').innerHTML=STAR(st>=1)+STAR(st>=2)+STAR(st>=3);
     const aiuti=c.hl+c.hw;$('winP').textContent=`Tempo ${fmt(c.t)} · ${aiuti?aiuti+(aiuti===1?' aiuto':' aiuti'):'nessun aiuto'}`+(st<3?' · senza aiuti prendi 3 stelle':'');
-    $('goNext').textContent=`Avanti: livello ${pz.L+1}`;$('win').classList.add('on');$('goNext').focus()},650)}
+    $('goNext').textContent=`Avanti: livello ${pz.L+1}`;
+    const tm=$('goMain');tm.hidden=!(pz.L+1<S.level);tm.textContent=`Torna al livello ${S.level}`;   // dopo aver rigiocato un livello vecchio
+    $('win').classList.add('on');$('goNext').focus()},650)}
 function goNext(){$('win').classList.remove('on');const n=pz.L+1;if(n>S.level)S.level=n;vaiA(n)}
 // Livelli: si sblocca uno alla volta (S.level = il più avanti); quelli finiti si rigiocano con uno schema nuovo.
 // Mentre se ne rigioca uno vecchio, la partita del livello più avanti resta da parte in S.main.
@@ -251,12 +256,12 @@ $('hLetter').addEventListener('click',hintLetter);$('hWord').addEventListener('c
 $('openList').addEventListener('click',()=>$('sheet').classList.add('on'));$('closeList').addEventListener('click',()=>$('sheet').classList.remove('on'));
 for(const id of['reset1','reset2'])$(id).addEventListener('click',restart);for(const id of['lvl','apriLiv1','apriLiv2'])$(id).addEventListener('click',apriLivelli);$('chiudiLiv').addEventListener('click',()=>$('livelli').classList.remove('on'));
 $('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)vaiA(+b.dataset.l)});
-$('goNext').addEventListener('click',goNext);
+$('goNext').addEventListener('click',goNext);$('goMain').addEventListener('click',()=>{$('win').classList.remove('on');vaiA(S.level)});
 $('zIn').addEventListener('click',()=>{zoom=Math.min(zoom*1.25,2.4);size();seeCur()});
 $('zOut').addEventListener('click',()=>{zoom=Math.max(zoom*.8,.3);size();seeCur()});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
   if($('win').classList.contains('on')){if(e.key==='Enter'){e.preventDefault();goNext()}return}
-  if($('sheet').classList.contains('on')){if(e.key==='Escape')$('sheet').classList.remove('on');return}
+  for(const id of['sheet','livelli'])if($(id).classList.contains('on')){if(e.key==='Escape')$(id).classList.remove('on');return}
   const k=e.key;if(/^[a-zA-Z]$/.test(k)){e.preventDefault();type(k.toUpperCase())}
   else if(k==='Backspace'||k==='Delete'){e.preventDefault();back()}
   else if(k==='ArrowLeft'){e.preventDefault();move(-1,0)}else if(k==='ArrowRight'){e.preventDefault();move(1,0)}
@@ -265,7 +270,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
   else if(k===' '){e.preventDefault();const o=sel.d==='h'?'v':'h';if(cw[sel.i][o]!=null){sel.d=o;draw()}}});
 const ro=new ResizeObserver(size);ro.observe($('wrap'));
 
-function tick(){if(document.hidden||!S.cur||S.cur.done||$('win').classList.contains('on'))return;S.cur.t++;$('tim').textContent=fmt(S.cur.t);if(S.cur.t%5===0)save()}
+function tick(){if(document.hidden||!S.cur||S.cur.done||$('win').classList.contains('on')||$('livelli').classList.contains('on'))return;S.cur.t++;$('tim').textContent=fmt(S.cur.t);if(S.cur.t%5===0)save()}
 
 function start(data){
   const d=data&&data.level?data:load();if(d)S=Object.assign(S,d);
