@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cruciverba a tema</title>
-<meta name="description" content="Cruciverba a tema in italiano: si sceglie un argomento (per ora il rap italiano: Marracash, Guè, Artie 5ive, Shiva, Geolier, Kid Yugi, Sfera Ebbasta e la scena) e si giocano i suoi livelli, con i progressi salvati.">
+<meta name="description" content="Cruciverba a tema in italiano: si sceglie una categoria (rap italiano, musica, videogiochi, sport, cinema, storia, Napoli e tante altre) o si gioca con tutto mescolato, con i progressi salvati.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Stessa famiglia del Cruciverba infinito: maiolica cobalto, smalto bianco, giallo limone.
-   In più: pagina degli argomenti (schede smaltate) e pagina dei livelli. */
+   In più: pagina delle categorie (schede smaltate, «Tutto mescolato» in giallo) e pagina dei livelli. */
 :root{--cob:#1a45a6;--cob2:#0f2c74;--cob3:#2d5fca;--smalto:#fbfaf4;--ink:#13203f;--lim:#ffcf33;--lim2:#fff0a8;--verde:#2e9e5b;--rosso:#d42a40;--txt:#f3f6ff;--muted:#bccbf2;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -20,7 +20,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-of
 .screen{display:none;height:100%}
 .screen.on{display:flex}
 
-/* pagine con le schede (argomenti, livelli) */
+/* pagine con le schede (categorie, livelli) */
 .pagina{flex-direction:column;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
 .colonna{width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .hero{display:flex;align-items:center;gap:14px;padding:10px 2px 4px}
@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-of
 .hero .logo i{background:#0c1222;border-radius:2px}.hero .logo i.b{background:#fff;box-shadow:inset 0 0 0 1px #c8cede}.hero .logo i.y{background:var(--lim)}
 .hero h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.02em;font-weight:800}
 .hero p{margin:3px 0 0;color:var(--muted);font-size:15px;font-weight:500}
-.gruppo{margin:10px 2px -4px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lim)}
+.gruppo{margin:12px 2px -4px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lim)}
 .scheda{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;background:var(--smalto);color:var(--ink);border:0;border-radius:18px;padding:14px 16px;box-shadow:0 8px 20px rgba(3,12,40,.32),0 3px 0 #b9b4a2}
 .scheda:not(:disabled):hover{transform:translateY(-1px)}
 .scheda:not(:disabled):active{transform:translateY(2px);box-shadow:0 4px 10px rgba(3,12,40,.3),0 1px 0 #b9b4a2}
@@ -43,6 +43,27 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-of
 .scheda .dx svg{width:18px;height:18px}
 .barra{width:86px;height:7px;border-radius:9px;background:#e1e5f0;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde);border-radius:9px}
 .presto{font-size:13px;font-weight:700;background:#fff;color:#4b5a80;border-radius:999px;padding:3px 10px}
+/* «Tutto mescolato»: la scheda grande in giallo, sopra le categorie */
+.scheda.tutto{background:var(--lim);box-shadow:0 8px 20px rgba(3,12,40,.32),0 3px 0 #c79500}
+.scheda.tutto small{color:#3d4a6b}
+.scheda.tutto .barra{background:#fff3c2}
+/* categorie: tessere in griglia, 2 per riga sul telefono, 3 o 4 sugli schermi più larghi */
+.griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tessera{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:128px;text-align:left;background:var(--smalto);color:var(--ink);border:0;border-radius:16px;padding:12px 12px 11px;box-shadow:0 6px 16px rgba(3,12,40,.3),0 3px 0 #b9b4a2}
+.tessera:not(:disabled):hover{transform:translateY(-1px)}
+.tessera:not(:disabled):active{transform:translateY(2px);box-shadow:0 3px 8px rgba(3,12,40,.3),0 1px 0 #b9b4a2}
+.tessera:disabled{cursor:default;background:#dfe5f3;box-shadow:none;color:#4b5a80}
+.tessera .ico{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--k);color:#fff;margin-bottom:2px}
+.tessera .ico svg{width:25px;height:25px}
+.tessera:disabled .ico{background:#9aa6c4}
+.tessera b{font-size:16.5px;font-weight:800;line-height:1.15}
+.tessera small{font-size:13px;line-height:1.25;color:#4b5a80;font-weight:500}
+.tessera .piede{margin-top:auto;width:100%;display:flex;align-items:center;gap:8px;padding-top:4px;font-weight:700;font-size:14px;white-space:nowrap}
+.tessera .piede .st{display:flex;align-items:center;gap:3px}
+.tessera .piede svg{width:16px;height:16px}
+.tessera .piede .barra{flex:1;width:auto;min-width:24px}
+@media (min-width:600px){.griglia{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:740px){.griglia{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .nota{color:var(--muted);font-size:14px;text-align:center;margin:6px 0 0}
 .testa{display:flex;align-items:center;gap:10px;padding:4px 2px 2px;flex-wrap:wrap}
 .testa h2{margin:0 auto 0 0;font-size:24px;font-weight:800;line-height:1.1}
@@ -50,8 +71,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lim);outline-of
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .lv{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--smalto);color:var(--ink);border:0;border-radius:18px;padding:14px 14px 12px;box-shadow:0 8px 20px rgba(3,12,40,.32),0 3px 0 #b9b4a2;min-height:150px}
 .lv:active{transform:translateY(2px)}
-.lv .num{font-size:40px;font-weight:800;line-height:1;color:var(--cob)}
-.lv .num small{font-size:15px;font-weight:600;color:#4b5a80;margin-left:4px}
+.lv .num{display:flex;align-items:center;gap:9px;font-size:40px;font-weight:800;line-height:1;color:var(--cob)}
+.lv .num small{display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:600;line-height:1.1;color:#4b5a80}.lv .num small span{white-space:nowrap}
 .lv .stelle{display:flex;gap:3px;margin-top:auto}.lv .stelle svg{width:24px;height:24px}
 .stato{font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e9edf8;color:#4b5a80}
 .stato.ok{background:#d9f3e2;color:#1d6b3e}.stato.va{background:var(--lim2);color:#6b5300}
@@ -178,7 +199,7 @@ a.btn{color:inherit;text-decoration:none}
     <div class="testa"><a class="btn back" id="toMenu" href="../cruciverba/"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</a></div>
     <header class="hero">
       <div class="logo" aria-hidden="true"><i class="b"></i><i class="y"></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i></i></div>
-      <div><h1>Cruciverba a tema</h1><p>Scegli un argomento e gioca i suoi livelli</p></div>
+      <div><h1>Cruciverba a tema</h1><p>Scegli una categoria o gioca con tutto mescolato</p></div>
     </header>
     <div class="profilo" id="profilo"></div>
     <div id="argomenti" class="colonna"></div>
@@ -189,7 +210,7 @@ a.btn{color:inherit;text-decoration:none}
 <section class="screen pagina" id="livelli">
   <div class="colonna">
     <div class="testa">
-      <button class="btn back" id="toHome"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Argomenti</button>
+      <button class="btn back" id="toHome"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Categorie</button>
     </div>
     <div class="testa"><h2 id="lvTitolo">Rap italiano<small>Musica</small></h2><div class="chip" title="Stelle"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" fill="#ffcf33"/></svg><span id="lvStelle">0</span></div></div>
     <div class="lvgrid" id="lvgrid"></div>
@@ -253,7 +274,28 @@ a.btn{color:inherit;text-decoration:none}
   <button class="go" id="eVai" type="submit">Entra</button>
   <button class="go2" id="eAnnulla" type="button">Annulla</button>
 </form></div>
+<!-- livelli fissi delle categorie (strumenti/genera.js) -->
 <script src="livelli-rap.js"></script>
-<script src="gioco.js"></script>
+<script src="livelli-musica.js"></script>
+<script src="livelli-videogiochi.js"></script>
+<script src="livelli-sport.js"></script>
+<script src="livelli-cinema.js"></script>
+<script src="livelli-moda.js"></script>
+<script src="livelli-lettere.js"></script>
+<script src="livelli-lingue.js"></script>
+<script src="livelli-storia.js"></script>
+<script src="livelli-arte.js"></script>
+<script src="livelli-matematica.js"></script>
+<script src="livelli-chimfis.js"></script>
+<script src="livelli-biomedicina.js"></script>
+<script src="livelli-napoli.js"></script>
+<script src="livelli-cibo.js"></script>
+<script src="livelli-casa.js"></script>
+<script src="livelli-geografia.js"></script>
+<script src="livelli-natura.js"></script>
+<script src="livelli-miti.js"></script>
+<script src="livelli-societa.js"></script>
+<script src="livelli-tutto.js"></script>
+<script src="gioco.js?v=2"></script>
 </body>
 </html>
