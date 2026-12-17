@@ -1,0 +1,71 @@
+/* Stile «Rivista» (17/12/2026), per tutti e due i cruciverba: carta crema, caselle nere, lettere con le grazie,
+   come la Settimana Enigmistica. Si attiva con la classe .rivista su <html> (la mette stile.js). */
+html.rivista{--cob:#1d1d1d;--cob2:#000;--cob3:#2b2418;--smalto:#fffdf6;--ink:#1d1d1d;--lim:#d9c48a;--lim2:#efe6cc;--verde:#2f7a46;--rosso:#b0301c;--txt:#2b2418;--muted:#6f6450;--carta:#f6f1e4;--filo:#d8ccad;--acc:#a3361f;color-scheme:light}
+html.rivista body{background:var(--carta) none}
+html.rivista button:focus-visible,html.rivista input:focus-visible{outline-color:var(--acc)}
+html.rivista .hero h1,html.rivista .brand,html.rivista .testa h2,html.rivista .card h2,html.rivista .scheda b,html.rivista .tessera b,html.rivista .lv .num{font-family:Georgia,"Times New Roman",serif}
+html.rivista .hero .logo{box-shadow:0 0 0 3px #1d1d1d}
+html.rivista .gruppo,html.rivista .lists h3{color:var(--acc)}
+/* schede e tessere: carta con un filo, angoli quasi dritti */
+html.rivista .scheda,html.rivista .tessera,html.rivista .lv{border-radius:6px;border:1px solid var(--filo);box-shadow:0 2px 0 var(--filo)}
+html.rivista .scheda:not(:disabled):active,html.rivista .tessera:not(:disabled):active{box-shadow:0 1px 0 var(--filo)}
+html.rivista .scheda.tutto{background:var(--lim);border-color:#b8a46a;box-shadow:0 2px 0 #b8a46a}
+html.rivista .scheda.tutto .barra{background:#f3ead0}
+html.rivista .scheda.tutto small{color:#4a3f2a}
+html.rivista .scheda small,html.rivista .tessera small,html.rivista .lv .num small,html.rivista .meta,html.rivista .scheda .dx .va{color:var(--muted)}
+html.rivista .scheda:disabled,html.rivista .tessera:disabled{background:#ece6d6;color:var(--muted)}
+html.rivista .scheda:disabled .ico,html.rivista .tessera:disabled .ico{background:#b5ab93}
+html.rivista .scheda .ico,html.rivista .tessera .ico{border-radius:6px}
+html.rivista .chip svg path{stroke:#a07a00;stroke-width:1.2}
+html.rivista #aInfinito,html.rivista #aInfinito .ico,html.rivista .scheda.tutto,html.rivista .scheda.tutto .ico{--k:#a3361f!important}
+html.rivista .presto{background:#efe6cc;color:var(--muted)}
+html.rivista .barra{background:#e6dcc2}
+html.rivista .stato{background:#efe6cc;color:var(--muted)}
+html.rivista .stato.ok{background:#e3efd9;color:#2f6b3e}
+html.rivista .stato.va{background:var(--lim2);color:#6b5300}
+html.rivista .pill{background:#efe6cc}
+/* barre, pulsanti, profilo, elenco definizioni: carta invece del blu trasparente */
+html.rivista .chip,html.rivista .btn{background:#fffdf6;border-color:#cbbf9f;color:var(--txt)}
+html.rivista .btn:hover{background:#efe6cc}
+html.rivista .btn.pieno{background:#1d1d1d;border-color:#1d1d1d;color:#fffdf6}
+html.rivista .btn.pieno:hover{background:#3a3226}
+html.rivista .profilo,html.rivista .lists{background:#fffdf6;border-color:var(--filo)}
+html.rivista .profilo .av{background:#1d1d1d;color:#fffdf6}
+html.rivista .profilo small.err{color:var(--acc)}
+html.rivista .lists li:hover{background:#f3ecd8}
+html.rivista .lists li.on,html.rivista .lists li.on:hover{background:var(--lim)}
+html.rivista .lists li.on .q{color:#4a3f2a}
+html.rivista .wrap{scrollbar-color:#a89c7c transparent}
+html.rivista .zoom button{background:#fffdf6;color:#1d1d1d;border-color:#cbbf9f;box-shadow:0 3px 8px rgba(60,40,10,.2)}
+/* lo schema */
+html.rivista .board{background:#1d1d1d;border:2px solid #1d1d1d;box-shadow:0 10px 26px rgba(60,40,10,.18)}
+html.rivista .cell{background:#fffdf6}
+html.rivista .cell.x{background:#1d1d1d}
+html.rivista .cell .n{color:#5a5040}
+html.rivista .cell .l{font-family:Georgia,"Times New Roman",serif;color:#1d1d1d}
+html.rivista .cell.w{background:var(--lim2)}
+html.rivista .cell.cur{background:var(--lim);box-shadow:inset 0 0 0 2px #8a6d1f}
+html.rivista .cell.rev .l{color:#7a5c12}
+html.rivista .board.win .cell:not(.x){background:#e3efd9}
+/* definizione, aiuti, tastiera */
+html.rivista .clue{border-radius:6px;border:1px solid var(--filo);box-shadow:0 2px 0 var(--filo)}
+html.rivista .clue button.arr{border-radius:6px}
+html.rivista .hint{background:#1d1d1d;color:#fffdf6;border-color:#1d1d1d;border-radius:6px;box-shadow:0 3px 0 #000}
+html.rivista .hint:active{box-shadow:0 1px 0 #000}
+html.rivista .kb button{background:#fffdf6;border:1px solid var(--filo);border-radius:5px;box-shadow:0 2px 0 #cbbf9f;font-family:Georgia,"Times New Roman",serif}
+html.rivista .kb button:active{box-shadow:0 1px 0 #cbbf9f;background:var(--lim)}
+html.rivista .kb button.del{background:#efe6cc}
+/* finestre */
+html.rivista .sheet,html.rivista .win{background:rgba(40,30,10,.55)}
+html.rivista .sheet .head b{color:#fffdf6}
+html.rivista .card{border:3px solid #1d1d1d;border-radius:8px}
+html.rivista .card p{color:#5a5040}
+html.rivista .go{background:#1d1d1d;border-radius:8px;box-shadow:0 3px 0 #000}
+html.rivista .go2{border-radius:8px}
+html.rivista .modulo input{border-color:#cbbf9f;border-radius:6px}
+html.rivista .modulo input:focus{border-color:#1d1d1d}
+/* pulsante per cambiare stile, nella testata del menu */
+.hero .stile{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px}
+.hero .stile i{width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#fffdf6 50%,#1d1d1d 50%);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+html.rivista .hero .stile i{background:linear-gradient(135deg,#ffcf33 50%,#1a45a6 50%)}
+@media (max-width:400px){.hero{gap:10px}.hero h1{font-size:22px}.hero .stile{padding:6px 9px}.hero .stile span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
