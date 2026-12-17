@@ -1,8 +1,9 @@
-// Stile dei cruciverba (17/12/2026): «classico» (cobalto e giallo) o «rivista» (carta crema, caselle nere).
+// Stile dei cruciverba (17/12/2026): «rivista» (carta crema, caselle nere, predefinito) o «classico» (cobalto e giallo).
 // La scelta vale per tutti e due i giochi e resta sul dispositivo. Va caricato nel <head>, così non si vede il cambio.
 (function(){
   const K='cruciverba-stile',H=document.documentElement;
-  const leggi=()=>{try{return localStorage.getItem(K)==='rivista'?'rivista':'classico'}catch(e){return'classico'}};
+  // dal 17/12/2026 «rivista» è lo stile predefinito: resta classico solo chi l'ha scelto
+  const leggi=()=>{try{return localStorage.getItem(K)==='classico'?'classico':'rivista'}catch(e){return'rivista'}};
   const metti=s=>{H.classList.toggle('rivista',s==='rivista');
     let m=document.querySelector('meta[name="theme-color"]');
     if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}
