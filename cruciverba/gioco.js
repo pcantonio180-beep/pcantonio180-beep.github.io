@@ -59,7 +59,8 @@ function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^
 // Dal livello 108 la difficoltà non cresce più: i livelli vanno avanti (1000 e oltre) tutti così.
 const CFG={f:3,m2:.5,wa:3,wb:1.5,cap:20,age:4,sz:.15,ar:.4,sq:40,maxL:108};
 function params(L){L=Math.min(L,CFG.maxL);const n=L<=20?3+Math.floor((L-1)/2):Math.min(100,L-8);
-  return{tier:L<=4?1:L<=12?2:L<=30?3:4,n,dim:Math.max(5,Math.min(32,Math.ceil(Math.sqrt(n)*CFG.f)))}}
+  // difficoltà al massimo 3: le definizioni di livello 4 erano troppo difficili (17/12/2026)
+  return{tier:L<=6?1:L<=20?2:3,n,dim:Math.max(5,Math.min(32,Math.ceil(Math.sqrt(n)*CFG.f)))}}
 
 // prima le parole mai uscite, poi quelle uscite da più tempo: così non si ripetono da un livello all'altro
 // (anche dopo centinaia di livelli torna prima la parola che manca da più tempo)

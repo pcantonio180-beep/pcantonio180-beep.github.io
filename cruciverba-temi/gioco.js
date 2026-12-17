@@ -108,16 +108,20 @@ function disegnaLivelli(){const t=tema,T=TEMI[t],a=argomento(t);
   $('lvTitolo').innerHTML=`${esc(a?a.titolo:T.nome)}<small>${a&&a.gruppo&&a.gruppo!==a.titolo?esc(a.gruppo)+' · ':''}${T.livelli.length} livelli</small>`;
   $('lvStelle').textContent=stelle(t)+'/'+T.livelli.length*3;
   $('lvgrid').innerHTML=T.livelli.map(lv=>{const p=(S.temi[t]||{})[lv.L],st=p?p.stars||0:0,nw=lv.words.filter(w=>!w.two).length;
-    const stato=p&&p.done?'<span class="stato ok">Completato</span>':p&&p.fill&&p.fill.some(Boolean)?'<span class="stato va">In corso</span>':'<span class="stato">Da fare</span>';
+    const vec=p&&(p.ver||1)!==(lv.ver||1),stato=vec?'<span class="stato">Nuovo schema</span>':p&&p.done?'<span class="stato ok">Completato</span>':p&&p.fill&&p.fill.some(Boolean)?'<span class="stato va">In corso</span>':'<span class="stato">Da fare</span>';
     return`<button class="lv" data-l="${lv.L}" aria-label="Livello ${lv.L}"><span class="num">${lv.L}<small><span>${lv.W}×${lv.H}</span><span>${nw} parole</span></small></span>${stato}<span class="stelle">${STAR(st>=1)+STAR(st>=2)+STAR(st>=3)}</span></button>`}).join('')}
 
 function apri(t,l){const lv=TEMI[t]&&TEMI[t].livelli[l-1];if(!lv)return home();tema=t;L=l;pz=lv;
   const T=S.temi[t]||(S.temi[t]={});let p=T[l];
-  if(!p||!Array.isArray(p.fill)||p.fill.length!==lv.W*lv.H)p=T[l]={fill:Array(lv.W*lv.H).fill(''),rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:false,stars:p&&p.stars||0,agg:p?Date.now():0};
+  if(!p||!Array.isArray(p.fill)||p.fill.length!==lv.W*lv.H||(p.ver||1)!==(lv.ver||1))p=T[l]={fill:Array(lv.W*lv.H).fill(''),rev:[],bad:[],hl:0,hw:0,hc:0,t:0,done:false,stars:p&&p.stars||0,agg:p?Date.now():0,ver:lv.ver||1,nuovo:1};
+  if(p.nuovo){delete p.nuovo;regala(lv,p)}
   C=p;vai('gioco');setup();$('tim').textContent=fmt(C.t);clearInterval(timer);timer=setInterval(tick,1000);save();
   if(C.done){$('board').classList.add('win');toast('Livello già completato. Con «Ricomincia livello» lo rifai da capo.',4200)}
   else if(S.tip){toast('Tocca una casella e scrivi. Toccala di nuovo per girare la parola.',5200)}}
 
+// nei primi livelli alcune lettere sono già scritte (lv.dati: caselle), come aiuto che non toglie stelle
+function regala(lv,p){const so={};lv.words.forEach(w=>{for(let i=0;i<w.w.length;i++)so[(w.y+(w.d==='v'?i:0))*lv.W+w.x+(w.d==='h'?i:0)]=w.w[i]});
+  for(const k of lv.dati||[])if(so[k]&&!p.rev.includes(k)){p.fill[k]=so[k];p.rev.push(k)}}
 function setup(){
   sol=Array(pz.W*pz.H).fill('');cw=Array(pz.W*pz.H).fill(null).map(()=>({}));
   pz.words.forEach((w,wi)=>{for(let i=0;i<w.w.length;i++){const x=w.x+(w.d==='h'?i:0),y=w.y+(w.d==='v'?i:0),k=y*pz.W+x;sol[k]=w.w[i];cw[k][w.d]=wi}});
@@ -210,7 +214,7 @@ function goNext(){$('win').classList.remove('on');const n=TEMI[tema].livelli.len
 
 let tT=0;function toast(m,ms=2600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
 function persist(){C.agg=Date.now();modifiche++;clearTimeout(saveT);saveT=setTimeout(save,300);programma(15000)}
-function restart(){C.fill=C.fill.map(()=>'');C.rev=[];C.bad=[];C.done=false;C.hl=C.hw=C.hc=0;C.t=0;C.agg=Date.now();modifiche++;
+function restart(){C.fill=C.fill.map(()=>'');C.rev=[];C.bad=[];C.done=false;C.hl=C.hw=C.hc=0;C.t=0;C.agg=Date.now();modifiche++;regala(pz,C);
   $('sheet').classList.remove('on');save();programma(2000);setup();$('tim').textContent=fmt(0)}
 
 // ------------------------------------------------- salvataggi nell'archivio, con il nome di chi gioca
