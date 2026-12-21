@@ -1,386 +1,221 @@
-<!doctype html>
-<html lang="it" data-l="it">
+<!DOCTYPE html>
+<html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>White Programming — Siti, automazioni e software su misura</title>
-<meta name="description" content="Siti per attività, automazioni, plugin Minecraft e montaggio video su misura. Esempio gratis prima di pagare, prezzo fisso deciso prima, saldo solo quando lo vedi funzionare. Napoli, Italia.">
-<link rel="canonical" href="https://pcantonio180-beep.github.io/">
-<link rel="icon" href="img/logo.png?v=2">
-<meta name="theme-color" content="#0e141d">
-<!-- Anteprima quando condividi il link (WhatsApp, Instagram, ecc.) -->
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://pcantonio180-beep.github.io/">
-<meta property="og:site_name" content="White Programming">
-<meta property="og:title" content="White Programming — Siti e software su misura">
-<meta property="og:description" content="Ti preparo un esempio del tuo sito gratis, prima che tu paghi. Prezzo fisso, niente abbonamenti. Napoli, Italia.">
-<meta property="og:image" content="https://pcantonio180-beep.github.io/img/logo.png?v=2">
-<meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="stile.css">
-<script>document.documentElement.classList.add('js');</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title data-it="White Programming — Sviluppo software su misura, Napoli" data-en="White Programming — Custom software development, Naples">White Programming — Sviluppo software su misura, Napoli</title>
+  <meta name="description" data-it="White Programming, Napoli: siti web, app, plugin Minecraft, giochi Roblox, bot Discord e montaggio video. Esempio gratuito prima di pagare, prezzo fisso e il codice è tuo." data-en="White Programming, Naples: websites, apps, Minecraft plugins, Roblox games, Discord bots and video editing. A free example before you pay, a fixed price and the code is yours." content="White Programming, Napoli: siti web, app, plugin Minecraft, giochi Roblox, bot Discord e montaggio video. Esempio gratuito prima di pagare, prezzo fisso e il codice è tuo.">
+  <meta name="theme-color" content="#05070d">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="White Programming">
+  <meta property="og:title" data-it="White Programming — Sviluppo software su misura" data-en="White Programming — Custom software development" content="White Programming — Sviluppo software su misura">
+  <meta property="og:description" data-it="Siti, app, Minecraft, Roblox, bot e video. Esempio gratis, prezzo fisso, il codice è tuo." data-en="Websites, apps, Minecraft, Roblox, bots and videos. Free example, fixed price, you own the code." content="Siti, app, Minecraft, Roblox, bot e video. Esempio gratis, prezzo fisso, il codice è tuo.">
+  <meta property="og:locale" content="it_IT">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stile-3d.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <noscript>
+    <style>#loader{display:none} .appare{opacity:1 !important;transform:none !important}</style>
+  </noscript>
 </head>
 <body>
+  <div id="loader"><span class="loader-logo">&lt;white-programming /&gt;</span></div>
+  <canvas id="scena3d" aria-hidden="true"></canvas>
 
-<header class="top">
-  <a class="brand" href="#top"><img src="img/logo.png?v=2" alt="" width="34" height="34"><span>White Programming</span></a>
-  <nav>
-    <a href="#servizi"><span lang="it">Servizi</span><span lang="en">Services</span></a>
-    <a href="#lavori"><span lang="it">Esempi</span><span lang="en">Work</span></a>
-    <a href="#perche"><span lang="it">Perché noi</span><span lang="en">Why us</span></a>
-    <a href="#prezzi"><span lang="it">Prezzi</span><span lang="en">Pricing</span></a>
-    <a href="#pagamento"><span lang="it">Pagamento</span><span lang="en">Payment</span></a>
-    <a href="#faq"><span lang="it">Domande</span><span lang="en">FAQ</span></a>
-    <a href="#contatti"><span lang="it">Contatti</span><span lang="en">Contact</span></a>
-  </nav>
-  <div class="langs"><button data-set="it">IT</button><button data-set="en">EN</button></div>
-  <div class="social social-top">
-    <a href="https://www.instagram.com/white.programming/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></a>
-    <a href="https://www.tiktok.com/@white.programming" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 3c.35 2 1.6 3.5 3.5 3.8v2.5c-1.3 0-2.5-.4-3.5-1.1v5.7c0 3-2.3 5.1-5.1 5.1-2.7 0-4.9-2.1-4.9-4.9 0-2.7 2.1-4.8 4.8-4.8.3 0 .6 0 .8.1v2.6c-.3-.1-.6-.2-.9-.2-1.3 0-2.3 1-2.3 2.3s1 2.4 2.4 2.4c1.3 0 2.4-1 2.4-2.6V3h2.3z"/></svg></a>
-    <a href="mailto:whiteprogramming2026@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 5.5L20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
-  </div>
-</header>
+  <header class="barra">
+    <a class="logo" href="#hero">&lt;white-programming /&gt;</a>
+    <nav class="menu" id="menu">
+      <a href="#servizi" data-it="Servizi" data-en="Services">Servizi</a>
+      <a href="#progetti" data-it="Progetti" data-en="Projects">Progetti</a>
+      <a href="#metodo" data-it="Come lavoro" data-en="How I work">Come lavoro</a>
+      <a href="#chi" data-it="Chi sono" data-en="About">Chi sono</a>
+      <a href="#contatti" data-it="Contatti" data-en="Contact">Contatti</a>
+    </nav>
+    <button class="lingua" type="button" aria-label="Cambia lingua / Switch language">
+      <span data-l="it">IT</span> | <span data-l="en">EN</span>
+    </button>
+    <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
 
-<main id="top">
+  <main>
+    <section class="sezione" id="hero">
+      <p class="occhiello appare" data-it="Sviluppo software su misura · Napoli" data-en="Custom software development · Naples">Sviluppo software su misura · Napoli</p>
+      <h1 class="titolo-hero" data-it="Il software che ti serve, fatto su misura." data-en="The software you need, built to measure.">Il software che ti serve, fatto su misura.</h1>
+      <p class="sottotitolo appare" data-it="Siti, app, mondi Minecraft e Roblox, bot e video. Ti preparo un esempio gratis prima che tu paghi, con un prezzo fisso deciso prima." data-en="Websites, apps, Minecraft and Roblox worlds, bots and videos. I build you a free example before you pay, at a fixed price agreed upfront.">Siti, app, mondi Minecraft e Roblox, bot e video. Ti preparo un esempio gratis prima che tu paghi, con un prezzo fisso deciso prima.</p>
+      <div class="azioni appare">
+        <a class="btn primario" href="#contatti" data-it="Chiedi un preventivo gratis" data-en="Get a free quote">Chiedi un preventivo gratis</a>
+        <a class="btn" href="#servizi" data-it="Guarda i servizi" data-en="See the services">Guarda i servizi</a>
+      </div>
+      <ul class="badge-lista appare">
+        <li class="badge" data-it="Esempio gratis" data-en="Free example">Esempio gratis</li>
+        <li class="badge" data-it="Prezzo fisso" data-en="Fixed price">Prezzo fisso</li>
+        <li class="badge" data-it="Niente abbonamenti" data-en="No subscriptions">Niente abbonamenti</li>
+        <li class="badge" data-it="Il codice è tuo" data-en="You own the code">Il codice è tuo</li>
+      </ul>
+    </section>
 
-<section class="hero">
-  <div class="hero-glow" aria-hidden="true"></div>
-  <p class="tag">&lt;white-programming /&gt;</p>
-  <h1>
-    <span lang="it">Il software che ti serve, <em>fatto su misura</em>.</span>
-    <span lang="en">The software you need, <em>built to measure</em>.</span>
-  </h1>
-  <p class="sub">
-    <span lang="it">Siti per attività, automazioni, plugin Minecraft e montaggio video. Ti preparo un <b>esempio gratis</b> prima che tu paghi, con un <b>prezzo fisso</b> deciso prima: paghi il saldo solo quando lo vedi funzionare.</span>
-    <span lang="en">Business websites, automations, Minecraft plugins and video editing. I build you a <b>free example</b> before you pay, at a <b>fixed price</b> agreed upfront: you pay the balance only when you see it working.</span>
-  </p>
-  <div class="cta">
-    <a class="btn gold" id="cta-preventivo" href="#richiesta"><span lang="it">Chiedi un preventivo gratis</span><span lang="en">Get a free quote</span></a>
-    <a class="btn ghost" href="#lavori"><span lang="it">Guarda gli esempi</span><span lang="en">See the work</span></a>
-  </div>
-  <ul class="badges">
-    <li><span lang="it">Esempio gratis</span><span lang="en">Free example</span></li>
-    <li><span lang="it">Prezzo fisso</span><span lang="en">Fixed price</span></li>
-    <li><span lang="it">Niente abbonamenti</span><span lang="en">No subscriptions</span></li>
-    <li><span lang="it">Il codice è tuo</span><span lang="en">You own the code</span></li>
-  </ul>
-</section>
+    <section class="sezione" id="servizi">
+      <h2 class="titolo-sezione appare" data-it="Un unico punto per tutto il digitale" data-en="One place for all things digital">Un unico punto per tutto il digitale</h2>
 
-<section id="servizi" class="reveal">
-  <p class="eyebrow"><span lang="it">Cosa faccio</span><span lang="en">What I build</span></p>
-  <h2><span lang="it">Un unico punto per <em>tutto il digitale</em></span><span lang="en">One place for <em>all things digital</em></span></h2>
-  <div class="grid4 grid5">
-    <article class="card"><div class="ic b"></div>
-      <h3><span lang="it">Siti per attività</span><span lang="en">Business websites</span></h3>
-      <p><span lang="it">Sito veloce pensato per il telefono: tasti per chiamare, WhatsApp e mappa, menù o servizi, orari e la scheda Google con foto e recensioni.</span><span lang="en">Fast mobile-first site: call, WhatsApp and map buttons, menu or services, opening hours and your Google profile with photos and reviews.</span></p>
-      <a class="card-cta" href="#richiesta" data-richiesta="Sito per la mia attività"><span lang="it">Richiedi →</span><span lang="en">Request →</span></a></article>
-    <article class="card"><div class="ic g"></div>
-      <h3><span lang="it">Automazioni &amp; app</span><span lang="en">Automations &amp; apps</span></h3>
-      <p><span lang="it">Fogli Google che si aggiornano da soli, app per il telefono (anche AppSheet), script Python, riepiloghi e promemoria via email.</span><span lang="en">Self-updating Google Sheets, phone apps (AppSheet too), Python scripts, email summaries and reminders.</span></p>
-      <a class="card-cta" href="#richiesta" data-richiesta="Un'automazione o un'app"><span lang="it">Richiedi →</span><span lang="en">Request →</span></a></article>
-    <article class="card"><div class="ic y"></div>
-      <h3><span lang="it">Plugin Minecraft</span><span lang="en">Minecraft plugins</span></h3>
-      <p><span lang="it">Plugin su misura per Paper e Velocity: menu, economia, minigiochi, classifiche, anticheat e moderazione.</span><span lang="en">Custom plugins for Paper and Velocity: menus, economy, minigames, leaderboards, anticheat and moderation.</span></p>
-      <a class="card-cta" href="#richiesta" data-richiesta="Un plugin Minecraft"><span lang="it">Richiedi →</span><span lang="en">Request →</span></a></article>
-    <article class="card"><div class="ic s"></div>
-      <h3><span lang="it">Bot Discord &amp; server</span><span lang="en">Discord bots &amp; servers</span></h3>
-      <p><span lang="it">Bot Discord su misura e setup di server completi: plugin, permessi, mondi, proxy e ottimizzazione del lag.</span><span lang="en">Custom Discord bots and complete server setups: plugins, ranks, worlds, proxy and lag tuning.</span></p>
-      <a class="card-cta" href="#richiesta" data-richiesta="Un bot Discord o un server"><span lang="it">Richiedi →</span><span lang="en">Request →</span></a></article>
-    <article class="card"><div class="ic v"></div>
-      <h3><span lang="it">Montaggio video</span><span lang="en">Video editing</span></h3>
-      <p><span lang="it">Dai video che hai già girato: promo per l'attività, reel e TikTok, video di eventi e YouTube. Tagli, ritmo, musica, scritte e colore, in verticale e orizzontale.</span><span lang="en">From footage you've already shot: business promos, reels and TikToks, event and YouTube videos. Cuts, pacing, music, captions and color, vertical and horizontal.</span></p>
-      <a class="card-cta" href="#richiesta" data-richiesta="Montaggio video"><span lang="it">Richiedi →</span><span lang="en">Request →</span></a></article>
-  </div>
-</section>
+      <div class="griglia-servizi">
+        <article class="card servizio vetro appare" data-indice="0" tabindex="0">
+          <span class="icona" aria-hidden="true">🌐</span>
+          <h3 data-it="Siti web" data-en="Websites">Siti web</h3>
+          <p data-it="Siti per attività veloci e pensati per il telefono: tasti per chiamare, WhatsApp e mappa, menù, orari e scheda Google." data-en="Websites for businesses, fast and designed for phones: buttons to call, WhatsApp and the map, menus, opening hours and a Google listing.">Siti per attività veloci e pensati per il telefono: tasti per chiamare, WhatsApp e mappa, menù, orari e scheda Google.</p>
+        </article>
 
-<section id="lavori" class="reveal">
-  <p class="eyebrow"><span lang="it">Esempi</span><span lang="en">Work</span></p>
-  <h2><span lang="it">Guarda <em>com'è fatto</em></span><span lang="en">See <em>what it looks like</em></span></h2>
+        <article class="card servizio vetro appare" data-indice="1" tabindex="0">
+          <span class="icona" aria-hidden="true">📱</span>
+          <h3 data-it="App e software" data-en="Apps &amp; software">App e software</h3>
+          <p data-it="App per Android, iPhone/iPad e PC, automazioni, fogli Google che si aggiornano da soli, script Python." data-en="Apps for Android, iPhone/iPad and PC, automations, Google Sheets that update on their own, Python scripts.">App per Android, iPhone/iPad e PC, automazioni, fogli Google che si aggiornano da soli, script Python.</p>
+        </article>
 
-  <article class="showcase">
-    <a class="shot" href="esempi/demo-ristorante.html" target="_blank" rel="noopener" aria-label="Apri l'esempio di sito per ristorante">
-      <span class="frame-bar"><i></i><i></i><i></i></span>
-      <img src="img/demo-ristorante.png" alt="Esempio di sito per una trattoria" loading="lazy">
-    </a>
-    <div class="showcase-txt">
-      <span class="pill-live"><span lang="it">Esempio di sito per attività</span><span lang="en">Business site example</span></span>
-      <h3><span lang="it">Sito per ristoranti e trattorie</span><span lang="en">Site for restaurants &amp; trattorias</span></h3>
-      <p><span lang="it">Menù, foto, orari, mappa e i tasti <b>Chiama</b>, <b>Prenota</b> e <b>WhatsApp</b>. Tutto curato, veloce e perfetto sul telefono.</span><span lang="en">Menu, photos, hours, map and <b>Call</b>, <b>Book</b> and <b>WhatsApp</b> buttons. Polished, fast and perfect on mobile.</span></p>
-      <p class="hl"><span lang="it">👉 Preparo un esempio così per la <b>tua</b> attività, <b>gratis</b>: lo vedi prima di decidere.</span><span lang="en">👉 I build one like this for <b>your</b> business, <b>free</b>: you see it before deciding.</span></p>
-      <a class="btn gold" href="#richiesta" data-richiesta="Un sito per la mia attività (come l'esempio ristorante)"><span lang="it">Voglio il mio esempio</span><span lang="en">I want my example</span></a>
-    </div>
-  </article>
+        <article class="card servizio vetro appare" data-indice="2" tabindex="0">
+          <span class="icona" aria-hidden="true">⛏️</span>
+          <h3 data-it="Minecraft dalla A alla Z" data-en="Minecraft A to Z">Minecraft dalla A alla Z</h3>
+          <p data-it="Plugin Paper e Velocity, mod Fabric/NeoForge, modelli 3D e animazioni Blockbench, texture, setup di server e reti complete." data-en="Paper and Velocity plugins, Fabric/NeoForge mods, 3D models and Blockbench animations, textures, server setups and complete networks.">Plugin Paper e Velocity, mod Fabric/NeoForge, modelli 3D e animazioni Blockbench, texture, setup di server e reti complete.</p>
+        </article>
 
-  <article class="showcase alt">
-    <a class="shot" href="esempi/demo-parrucchiere.html" target="_blank" rel="noopener" aria-label="Apri l'esempio di sito per parrucchiere">
-      <span class="frame-bar"><i></i><i></i><i></i></span>
-      <img src="img/demo-parrucchiere.png" alt="Esempio di sito per un parrucchiere" loading="lazy">
-    </a>
-    <div class="showcase-txt">
-      <span class="pill-live"><span lang="it">Esempio di sito per attività</span><span lang="en">Business site example</span></span>
-      <h3><span lang="it">Sito per parrucchieri e saloni</span><span lang="en">Site for hair salons</span></h3>
-      <p><span lang="it">Servizi con <b>listino</b>, galleria dei lavori, orari, mappa e la prenotazione con un tasto: <b>Chiama</b> o <b>WhatsApp</b>.</span><span lang="en">Services with <b>prices</b>, work gallery, hours, map and one-tap booking: <b>Call</b> or <b>WhatsApp</b>.</span></p>
-      <p class="hl"><span lang="it">Ogni attività ha il suo stile: il sito lo cucio <b>su di te</b>.</span><span lang="en">Every business has its own style: I tailor the site <b>to you</b>.</span></p>
-      <a class="btn gold" href="#richiesta" data-richiesta="Un sito per parrucchiere / salone"><span lang="it">Voglio il mio esempio</span><span lang="en">I want my example</span></a>
-    </div>
-  </article>
+        <article class="card servizio vetro appare" data-indice="3" tabindex="0">
+          <span class="icona" aria-hidden="true">🎮</span>
+          <h3 data-it="Roblox" data-en="Roblox">Roblox</h3>
+          <p data-it="Giochi e sistemi in Luau, interfacce, economia da simulator, salvataggi." data-en="Games and systems in Luau, interfaces, simulator-style economies, saving systems.">Giochi e sistemi in Luau, interfacce, economia da simulator, salvataggi.</p>
+        </article>
 
-  <p class="eyebrow mt"><span lang="it">Altri esempi pronti</span><span lang="en">More ready examples</span></p>
-  <p class="note"><span lang="it">Esempi veri e cliccabili per le attività più comuni a Napoli. Per la <b>tua</b> categoria preparo l'esempio su misura.</span><span lang="en">Real, clickable examples for the most common local businesses. For <b>your</b> category I build a tailored one.</span></p>
-  <div class="ex-grid">
-    <a class="ex" href="esempi/demo-pizzeria.html" target="_blank" rel="noopener">
-      <span class="ex-shot"><span class="frame-bar"><i></i><i></i><i></i></span><img src="img/demo-pizzeria.png" alt="Esempio di sito per pizzeria" loading="lazy"></span>
-      <span class="ex-cap"><b><span lang="it">Pizzeria &amp; bar</span><span lang="en">Pizzeria &amp; bar</span></b><small><span lang="it">Menù, foto, prenota</span><span lang="en">Menu, photos, booking</span></small></span>
-    </a>
-    <a class="ex" href="esempi/demo-bb.html" target="_blank" rel="noopener">
-      <span class="ex-shot"><span class="frame-bar"><i></i><i></i><i></i></span><img src="img/demo-bb.png" alt="Esempio di sito per B&amp;B" loading="lazy"></span>
-      <span class="ex-cap"><b><span lang="it">B&amp;B &amp; affittacamere</span><span lang="en">B&amp;B &amp; rooms</span></b><small><span lang="it">Camere, servizi, prenota</span><span lang="en">Rooms, services, booking</span></small></span>
-    </a>
-    <a class="ex" href="esempi/demo-palestra.html" target="_blank" rel="noopener">
-      <span class="ex-shot"><span class="frame-bar"><i></i><i></i><i></i></span><img src="img/demo-palestra.png" alt="Esempio di sito per palestra" loading="lazy"></span>
-      <span class="ex-cap"><b><span lang="it">Palestra &amp; personal</span><span lang="en">Gym &amp; trainer</span></b><small><span lang="it">Corsi, abbonamenti</span><span lang="en">Classes, memberships</span></small></span>
-    </a>
-    <a class="ex" href="esempi/demo-estetista.html" target="_blank" rel="noopener">
-      <span class="ex-shot"><span class="frame-bar"><i></i><i></i><i></i></span><img src="img/demo-estetista.png" alt="Esempio di sito per centro estetico" loading="lazy"></span>
-      <span class="ex-cap"><b><span lang="it">Centro estetico</span><span lang="en">Beauty salon</span></b><small><span lang="it">Listino, galleria</span><span lang="en">Price list, gallery</span></small></span>
-    </a>
-    <a class="ex" href="esempi/demo-dentista.html" target="_blank" rel="noopener">
-      <span class="ex-shot"><span class="frame-bar"><i></i><i></i><i></i></span><img src="img/demo-dentista.png" alt="Esempio di sito per studio dentistico" loading="lazy"></span>
-      <span class="ex-cap"><b><span lang="it">Studio dentistico</span><span lang="en">Dental practice</span></b><small><span lang="it">Prestazioni, prima visita</span><span lang="en">Services, first visit</span></small></span>
-    </a>
-  </div>
+        <article class="card servizio vetro appare" data-indice="4" tabindex="0">
+          <span class="icona" aria-hidden="true">🤖</span>
+          <h3 data-it="Bot e automazioni" data-en="Bots &amp; automations">Bot e automazioni</h3>
+          <p data-it="Bot Discord su misura, setup di server Discord, ruoli, permessi, ticket." data-en="Custom Discord bots, Discord server setup, roles, permissions, tickets.">Bot Discord su misura, setup di server Discord, ruoli, permessi, ticket.</p>
+        </article>
 
-  <p class="eyebrow mt"><span lang="it">Progetti miei</span><span lang="en">My own projects</span></p>
-  <p class="note"><span lang="it">Progetti veri, funzionanti e in uso: nessun cliente inventato.</span><span lang="en">Real projects, live and in use: no made-up clients.</span></p>
-  <div class="grid3">
-    <article class="work"><img src="img/whiteshield.png" alt="White Shield" loading="lazy">
-      <h3>White Shield</h3>
-      <p><span lang="it">La mia rete Minecraft: 7 plugin scritti da me (circa 57.000 righe di Java), hub, arena PvP con duelli classificati, Tycoon e Bingo dietro un proxy Velocity.</span><span lang="en">My Minecraft network: 7 plugins I wrote (about 57,000 lines of Java), hub, PvP arena with ranked duels, Tycoon and Bingo behind a Velocity proxy.</span></p></article>
-    <article class="work"><img src="img/mezzala.jpg" alt="Mezzala" loading="lazy">
-      <h3>Mezzala</h3>
-      <p><span lang="it">Quiz di calcio sul web (griglia, bingo, top 10) coi dati di Wikidata.</span><span lang="en">Web football quiz (grid, bingo, top 10) built on Wikidata.</span>
-      <a href="https://studio-g.taildbe68a.ts.net/mezzala-kdwexqco5a/" target="_blank" rel="noopener"><span lang="it">Provalo</span><span lang="en">Try it</span> →</a></p></article>
-    <article class="work"><img src="img/mister.jpg" alt="Mister" loading="lazy">
-      <h3>Mister</h3>
-      <p><span lang="it">Gioco di carriera da allenatore con 9.000+ squadre vere, mercato e coppe europee, tutto nel browser.</span><span lang="en">Football manager career game with 9,000+ real clubs, transfers and European cups, all in the browser.</span></p></article>
-  </div>
-  <p class="note"><span lang="it">Scrivo e provo ogni funzione con cura: vado veloce, ma te la consegno solo quando funziona davvero.</span><span lang="en">I write and test every feature with care: fast, but delivered only once it truly works.</span></p>
-</section>
+        <article class="card servizio vetro appare" data-indice="5" tabindex="0">
+          <span class="icona" aria-hidden="true">🎬</span>
+          <h3 data-it="Montaggio video" data-en="Video editing">Montaggio video</h3>
+          <p data-it="Promo, reel, TikTok e video YouTube dai video che hai già girato." data-en="Promos, reels, TikTok and YouTube videos from the footage you already shot.">Promo, reel, TikTok e video YouTube dai video che hai già girato.</p>
+        </article>
+      </div>
+    </section>
 
-<section id="chi" class="reveal">
-  <p class="eyebrow"><span lang="it">Chi c'è dietro</span><span lang="en">Who's behind it</span></p>
-  <h2><span lang="it">Parli <em>direttamente con me</em></span><span lang="en">You deal <em>directly with me</em></span></h2>
-  <p class="note"><span lang="it">Sono Antonio, di Napoli. White Programming è il mio progetto: quando mi scrivi parli con chi fa davvero il lavoro, non con un call center o un intermediario. Non mostro la faccia — mostro i risultati.</span><span lang="en">I'm Antonio, from Naples. White Programming is my own project: when you message me you talk to the person actually doing the work, not a call center. I don't show my face — I show results.</span></p>
-  <div class="grid3 promesse">
-    <div class="promise"><h3><span lang="it">Parli con me</span><span lang="en">Talk to me directly</span></h3><p><span lang="it">Nessun intermediario: segui il lavoro con la persona che lo fa.</span><span lang="en">No middleman: you follow the work with the person who makes it.</span></p></div>
-    <div class="promise"><h3><span lang="it">Tempi rispettati</span><span lang="en">Deadlines kept</span></h3><p><span lang="it">Ti dico quando è pronto e lo rispetto, con aggiornamenti chiari lungo la strada.</span><span lang="en">I tell you when it'll be ready and I stick to it, with clear updates along the way.</span></p></div>
-    <div class="promise"><h3><span lang="it">Parole semplici</span><span lang="en">Plain words</span></h3><p><span lang="it">Niente termini complicati: ti spiego tutto come si deve, passo passo.</span><span lang="en">No jargon: I explain everything properly, step by step.</span></p></div>
-  </div>
-</section>
+    <section class="sezione" id="progetti">
+      <h2 class="titolo-sezione appare" data-it="Progetti" data-en="Projects">Progetti</h2>
+      <p class="intro appare" data-it="Progetti veri, funzionanti e in uso: nessun cliente inventato." data-en="Real projects, working and in use: no invented clients.">Progetti veri, funzionanti e in uso: nessun cliente inventato.</p>
 
-<section id="perche" class="reveal">
-  <p class="eyebrow"><span lang="it">Perché White Programming</span><span lang="en">Why White Programming</span></p>
-  <h2><span lang="it">Chiaro, <em>senza sorprese</em></span><span lang="en">Clear, <em>no surprises</em></span></h2>
-  <div class="grid3 promesse">
-    <div class="promise"><h3><span lang="it">Vedi prima di pagare</span><span lang="en">See before you pay</span></h3><p><span lang="it">Ti preparo un esempio del lavoro. Se non ti convince, non spendi niente.</span><span lang="en">I build you an example first. Not convinced? You spend nothing.</span></p></div>
-    <div class="promise"><h3><span lang="it">Prezzo fisso</span><span lang="en">Fixed price</span></h3><p><span lang="it">Deciso prima di iniziare. Niente conti che si allungano.</span><span lang="en">Agreed before we start. No growing bills.</span></p></div>
-    <div class="promise"><h3><span lang="it">Niente abbonamenti</span><span lang="en">No subscriptions</span></h3><p><span lang="it">Paghi una volta per il lavoro. Nessun costo mensile nascosto.</span><span lang="en">You pay once for the work. No hidden monthly fees.</span></p></div>
-    <div class="promise"><h3><span lang="it">Il codice è tuo</span><span lang="en">You own the code</span></h3><p><span lang="it">Alla consegna ricevi file, codice e istruzioni. Resta tutto a te.</span><span lang="en">On delivery you get files, source and instructions. It's all yours.</span></p></div>
-    <div class="promise"><h3><span lang="it">Pagamento sicuro</span><span lang="en">Safe payment</span></h3><p><span lang="it">Acconto con carta su pagina sicura, saldo solo a lavoro visto.</span><span lang="en">Card deposit on a secure page, balance only once you've seen it.</span></p></div>
-    <div class="promise"><h3><span lang="it">Veloce</span><span lang="en">Fast</span></h3><p><span lang="it">Tempi brevi e aggiornamenti chiari, dall'idea alla consegna.</span><span lang="en">Short timelines and clear updates, from idea to delivery.</span></p></div>
-  </div>
-</section>
+      <div class="griglia-progetti">
+        <article class="card progetto vetro appare">
+          <img src="img/whiteshield.png" alt="White Shield, la rete Minecraft di White Programming" loading="lazy" decoding="async" data-it="White Shield, la rete Minecraft di White Programming" data-en="White Shield, the White Programming Minecraft network">
+          <h3 data-it="White Shield" data-en="White Shield">White Shield</h3>
+          <p data-it="La mia rete Minecraft: 7 plugin scritti da me (circa 57.000 righe di Java), hub, arena PvP con duelli classificati, Tycoon e Bingo dietro un proxy Velocity." data-en="My Minecraft network: 7 plugins written by me (about 57,000 lines of Java), a hub, a PvP arena with ranked duels, Tycoon and Bingo behind a Velocity proxy.">La mia rete Minecraft: 7 plugin scritti da me (circa 57.000 righe di Java), hub, arena PvP con duelli classificati, Tycoon e Bingo dietro un proxy Velocity.</p>
+        </article>
 
-<section id="prezzi" class="prezzi reveal">
-  <p class="eyebrow"><span lang="it">Prezzi</span><span lang="en">Pricing</span></p>
-  <h2><span lang="it">Prezzi <em>chiari</em>, decisi prima</span><span lang="en">Clear pricing, agreed upfront</span></h2>
-  <p class="note"><span lang="it">Queste sono fasce di partenza. Il preventivo esatto te lo do dopo due righe su cosa ti serve — e l'esempio lo vedi <b>gratis</b> prima di pagare.</span><span lang="en">These are starting ranges. I give you the exact quote after a couple of lines about what you need — and you see the example <b>free</b> before paying.</span></p>
-  <div class="grid3">
-    <article class="card">
-      <h3><span lang="it">Sito vetrina</span><span lang="en">One-page site</span></h3>
-      <span class="price"><span lang="it">da 149€</span><span lang="en">from €149</span></span>
-      <p><span lang="it">Una pagina curata, perfetta sul telefono: tasti chiama, WhatsApp e mappa, servizi o menù, orari e scheda Google.</span><span lang="en">One polished page, perfect on mobile: call, WhatsApp and map buttons, services or menu, hours and Google profile.</span></p>
-    </article>
-    <article class="card">
-      <h3><span lang="it">Sito completo</span><span lang="en">Full site</span></h3>
-      <span class="price"><span lang="it">da 349€</span><span lang="en">from €349</span></span>
-      <p><span lang="it">Più sezioni e pagine: galleria, listino, prenotazioni e una base di ottimizzazione per Google.</span><span lang="en">More sections and pages: gallery, price list, bookings and basic Google optimization.</span></p>
-    </article>
-    <article class="card">
-      <h3><span lang="it">Automazioni, bot e plugin</span><span lang="en">Automations, bots &amp; plugins</span></h3>
-      <span class="price"><span lang="it">su misura <small>da 49€</small></span><span lang="en">custom <small>from €49</small></span></span>
-      <p><span lang="it">Bot Discord, plugin Minecraft, automazioni e app: preventivo su misura in base al lavoro.</span><span lang="en">Discord bots, Minecraft plugins, automations and apps: a custom quote based on the work.</span></p>
-    </article>
-    <article class="card">
-      <h3><span lang="it">Montaggio video</span><span lang="en">Video editing</span></h3>
-      <span class="price"><span lang="it">su misura <small>preventivo gratis</small></span><span lang="en">custom <small>free quote</small></span></span>
-      <p><span lang="it">Prezzo fisso in base a durata e numero di video. Prima di pagare ti monto gratis un pezzo, così vedi lo stile.</span><span lang="en">Fixed price based on length and number of videos. Before you pay I edit a short piece for free, so you see the style.</span></p>
-    </article>
-  </div>
-  <p class="note center"><span lang="it">Prezzi indicativi · niente abbonamenti · il codice è tuo.</span><span lang="en">Indicative prices · no subscriptions · you own the code.</span></p>
-</section>
+        <article class="card progetto vetro appare">
+          <img src="img/mezzala.jpg" alt="Mezzala, quiz di calcio sul web" loading="lazy" decoding="async" data-it="Mezzala, quiz di calcio sul web" data-en="Mezzala, football quizzes on the web">
+          <h3 data-it="Mezzala" data-en="Mezzala">Mezzala</h3>
+          <p data-it="Quiz di calcio sul web (griglia, bingo, top 10) con i dati di Wikidata." data-en="Football quizzes on the web (grid, bingo, top 10) powered by Wikidata.">Quiz di calcio sul web (griglia, bingo, top 10) con i dati di Wikidata.</p>
+        </article>
 
-<section id="pagamento" class="pay reveal">
-  <p class="eyebrow"><span lang="it">Pagamento</span><span lang="en">Payment</span></p>
-  <h2><span lang="it">Come funziona</span><span lang="en">How it works</span></h2>
-  <ol class="steps">
-    <li><b>1</b><div><h3><span lang="it">Preventivo gratis</span><span lang="en">Free quote</span></h3>
-      <p><span lang="it">Mi scrivi cosa ti serve, ti rispondo con prezzo fisso e tempi. Niente sorprese dopo.</span><span lang="en">Tell me what you need; I reply with a fixed price and a deadline. No surprises later.</span></p></div></li>
-    <li><b>2</b><div><h3><span lang="it">Acconto del 50% online</span><span lang="en">50% deposit online</span></h3>
-      <p><span lang="it">Paghi con carta sulla pagina sicura di Stripe. Io non vedo mai i dati della tua carta.</span><span lang="en">Pay by card on Stripe's secure page. I never see your card details.</span></p></div></li>
-    <li><b>3</b><div><h3><span lang="it">Lo vedi funzionare</span><span lang="en">You see it working</span></h3>
-      <p><span lang="it">Ti mostro il lavoro in prova. Due giri di modifiche sono compresi.</span><span lang="en">I show you the work in a test version. Two rounds of changes included.</span></p></div></li>
-    <li><b>4</b><div><h3><span lang="it">Saldo e consegna</span><span lang="en">Balance &amp; delivery</span></h3>
-      <p><span lang="it">Paghi il restante 50% e ricevi tutto: file, codice e istruzioni.</span><span lang="en">Pay the remaining 50% and get everything: files, source code and instructions.</span></p></div></li>
-  </ol>
-  <div class="paybox">
-    <div>
-      <h3><span lang="it">Hai già il preventivo?</span><span lang="en">Already have a quote?</span></h3>
-      <p><span lang="it">Paga qui l'acconto o il saldo: inserisci l'importo concordato e il tuo nome.</span><span lang="en">Pay your deposit or balance here: enter the agreed amount and your name.</span></p>
-    </div>
-    <a id="paga" class="btn gold big" href="#contatti">
-      <span lang="it">Paga con carta</span><span lang="en">Pay by card</span>
-    </a>
-    <p id="paga-nota" class="small">
-      <span lang="it">Il pagamento online arriva a breve: per ora scrivimi e ti mando il link di pagamento.</span>
-      <span lang="en">Online payment is coming soon: for now, message me and I'll send you a payment link.</span>
+        <article class="card progetto vetro appare">
+          <img src="img/mister.jpg" alt="Mister, gioco di carriera da allenatore" loading="lazy" decoding="async" data-it="Mister, gioco di carriera da allenatore" data-en="Mister, a manager career game">
+          <h3 data-it="Mister" data-en="Mister">Mister</h3>
+          <p data-it="Gioco di carriera da allenatore con oltre 9.000 squadre vere, mercato e coppe europee, tutto nel browser." data-en="A manager career game with over 9,000 real teams, transfers and European cups, all in the browser.">Gioco di carriera da allenatore con oltre 9.000 squadre vere, mercato e coppe europee, tutto nel browser.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="sezione" id="metodo">
+      <h2 class="titolo-sezione appare" data-it="Come lavoro" data-en="How I work">Come lavoro</h2>
+      <ol class="passi">
+        <li class="passo">
+          <span class="numero">1</span>
+          <h3 data-it="Mi scrivi cosa ti serve" data-en="Tell me what you need">Mi scrivi cosa ti serve</h3>
+        </li>
+        <li class="passo">
+          <span class="numero">2</span>
+          <h3 data-it="Ti preparo un esempio gratis" data-en="I build you a free example">Ti preparo un esempio gratis</h3>
+        </li>
+        <li class="passo">
+          <span class="numero">3</span>
+          <h3 data-it="Prezzo fisso e tappe chiare" data-en="Fixed price and clear milestones">Prezzo fisso e tappe chiare</h3>
+        </li>
+        <li class="passo">
+          <span class="numero">4</span>
+          <h3 data-it="Paghi il saldo quando funziona" data-en="You pay the balance when it works">Paghi il saldo quando funziona</h3>
+        </li>
+      </ol>
+      <div class="linea"><div class="riempimento"></div></div>
+    </section>
+
+    <section class="sezione" id="chi">
+      <div class="vetro appare">
+        <h2 class="titolo-sezione" data-it="Chi c'è dietro" data-en="Who's behind it">Chi c'è dietro</h2>
+        <p data-it="Sono Antonio, di Napoli. White Programming è il mio progetto: quando mi scrivi parli con chi fa davvero il lavoro, non con un call center o un intermediario." data-en="I'm Antonio, from Naples. White Programming is my project: when you write to me you talk to the person who actually does the work, not a call centre or a middleman.">Sono Antonio, di Napoli. White Programming è il mio progetto: quando mi scrivi parli con chi fa davvero il lavoro, non con un call center o un intermediario.</p>
+      </div>
+    </section>
+
+    <section class="sezione" id="contatti">
+      <h2 class="titolo-sezione appare" data-it="Contatti" data-en="Contact">Contatti</h2>
+      <p class="intro appare" data-it="Scrivimi cosa ti serve: ti rispondo con un esempio gratis e un prezzo fisso." data-en="Tell me what you need: I'll reply with a free example and a fixed price.">Scrivimi cosa ti serve: ti rispondo con un esempio gratis e un prezzo fisso.</p>
+
+      <form class="modulo vetro appare" action="https://formsubmit.co/whiteprogramming2026@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="Nuova richiesta dal sito">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_next" value="grazie.html">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="campo">
+          <label for="nome" data-it="Nome" data-en="Name">Nome</label>
+          <input id="nome" name="nome" type="text" required autocomplete="name" placeholder="Il tuo nome" data-it="Il tuo nome" data-en="Your name">
+        </div>
+
+        <div class="campo">
+          <label for="email" data-it="Email" data-en="Email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="email" placeholder="La tua email" data-it="La tua email" data-en="Your email">
+        </div>
+
+        <div class="campo">
+          <label for="servizio" data-it="Servizio" data-en="Service">Servizio</label>
+          <select id="servizio" name="servizio" required>
+            <option value="Siti web" data-it="Siti web" data-en="Websites">Siti web</option>
+            <option value="App e software" data-it="App e software" data-en="Apps &amp; software">App e software</option>
+            <option value="Minecraft" data-it="Minecraft dalla A alla Z" data-en="Minecraft A to Z">Minecraft dalla A alla Z</option>
+            <option value="Roblox" data-it="Roblox" data-en="Roblox">Roblox</option>
+            <option value="Bot e automazioni" data-it="Bot e automazioni" data-en="Bots &amp; automations">Bot e automazioni</option>
+            <option value="Montaggio video" data-it="Montaggio video" data-en="Video editing">Montaggio video</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="messaggio" data-it="Messaggio" data-en="Message">Messaggio</label>
+          <textarea id="messaggio" name="messaggio" rows="5" required placeholder="Raccontami cosa ti serve" data-it="Raccontami cosa ti serve" data-en="Tell me what you need"></textarea>
+        </div>
+
+        <button class="btn primario" type="submit" data-it="Invia richiesta" data-en="Send request">Invia richiesta</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <p>
+      <span data-it="© 2026 White Programming" data-en="© 2026 White Programming">© 2026 White Programming</span>
+      ·
+      <a href="privacy.html" data-it="Privacy" data-en="Privacy">Privacy</a>
+      ·
+      <a href="termini.html" data-it="Termini" data-en="Terms">Termini</a>
     </p>
-  </div>
-  <p class="small center"><a href="termini.html"><span lang="it">Termini e rimborsi</span><span lang="en">Terms &amp; refunds</span></a> · <a href="privacy.html">Privacy</a></p>
-</section>
+  </footer>
 
-<section id="faq" class="faq reveal">
-  <p class="eyebrow"><span lang="it">Domande frequenti</span><span lang="en">FAQ</span></p>
-  <h2><span lang="it">Le domande <em>che mi fanno</em></span><span lang="en">The questions <em>I get asked</em></span></h2>
-  <details><summary><span lang="it">Quanto costa un sito?</span><span lang="en">How much is a website?</span></summary>
-    <p><span lang="it">Dipende da cosa ti serve, ma parti da fasce chiare (vedi Prezzi). Prima ti preparo un esempio gratis, poi decidi.</span><span lang="en">It depends on what you need, but you start from clear ranges (see Pricing). I build you a free example first, then you decide.</span></p></details>
-  <details><summary><span lang="it">Quanto tempo ci vuole?</span><span lang="en">How long does it take?</span></summary>
-    <p><span lang="it">Di solito pochi giorni per un sito vetrina. I tempi esatti te li dico insieme al preventivo.</span><span lang="en">Usually a few days for a one-page site. I give you the exact timing together with the quote.</span></p></details>
-  <details><summary><span lang="it">E se non mi piace?</span><span lang="en">What if I don't like it?</span></summary>
-    <p><span lang="it">Non paghi. Ti mostro un esempio prima: se non ti convince, non spendi niente.</span><span lang="en">You don't pay. I show you an example first: if it doesn't convince you, you spend nothing.</span></p></details>
-  <details><summary><span lang="it">Devo fare qualcosa io?</span><span lang="en">Do I need to do anything?</span></summary>
-    <p><span lang="it">Quasi niente: mi mandi foto, orari e due informazioni. Al resto penso io.</span><span lang="en">Almost nothing: you send me photos, hours and a couple of details. I take care of the rest.</span></p></details>
-  <details><summary><span lang="it">Il sito è mio?</span><span lang="en">Is the site mine?</span></summary>
-    <p><span lang="it">Sì. Alla consegna ricevi file, codice e istruzioni: è tutto tuo, senza abbonamenti.</span><span lang="en">Yes. On delivery you get files, source and instructions: it's all yours, no subscriptions.</span></p></details>
-  <details><summary><span lang="it">Come si paga?</span><span lang="en">How do I pay?</span></summary>
-    <p><span lang="it">Acconto del 50% con carta su pagina sicura, saldo solo a lavoro visto.</span><span lang="en">A 50% deposit by card on a secure page, balance only once you've seen the work.</span></p></details>
-</section>
-
-<section id="contatti" class="reveal">
-  <p class="eyebrow"><span lang="it">Contatti</span><span lang="en">Contact</span></p>
-  <h2><span lang="it">Parliamone, <em>è gratis</em></span><span lang="en">Let's talk, <em>it's free</em></span></h2>
-  <p class="note"><span lang="it">Dimmi che attività hai e cosa ti serve: ti rispondo con un'idea e un prezzo. Senza impegno.</span><span lang="en">Tell me about your business and what you need: I'll reply with an idea and a price. No commitment.</span></p>
-
-  <form id="richiesta" class="richiesta" action="https://formsubmit.co/whiteprogramming2026@gmail.com" method="POST">
-    <input type="hidden" name="_subject" value="Nuova richiesta dal sito White Programming">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_next" value="https://pcantonio180-beep.github.io/grazie.html">
-    <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-    <input type="hidden" id="f-servizio" name="Servizio" value="">
-    <p id="richiesta-tag" class="req-tag" hidden><span lang="it">Richiesta per:</span><span lang="en">Request for:</span> <b></b></p>
-    <div class="f-row">
-      <label class="f-field">
-        <span lang="it">Il tuo nome</span><span lang="en">Your name</span>
-        <input type="text" name="Nome" required autocomplete="name" data-ph-it="Come ti chiami" data-ph-en="Your name">
-      </label>
-      <label class="f-field">
-        <span lang="it">La tua attività <small>(se ce l'hai)</small></span><span lang="en">Your business <small>(if any)</small></span>
-        <input type="text" name="Attività" autocomplete="organization" data-ph-it="Es. pizzeria, parrucchiere, server, canale YouTube…" data-ph-en="E.g. pizzeria, salon, server, YouTube channel…">
-      </label>
-    </div>
-    <label class="f-field">
-      <span lang="it">Email o telefono <small>(come ti ricontatto)</small></span><span lang="en">Email or phone <small>(how I reach you)</small></span>
-      <input type="text" name="Contatto" required data-ph-it="La tua email o il tuo numero" data-ph-en="Your email or phone number">
-    </label>
-    <label class="f-field">
-      <span lang="it">Cosa ti serve</span><span lang="en">What you need</span>
-      <textarea name="Messaggio" rows="4" required data-ph-it="Scrivi due righe su cosa vorresti: ci penso io al resto." data-ph-en="A couple of lines about what you'd like: I'll handle the rest."></textarea>
-    </label>
-    <button class="btn gold big" type="submit"><span lang="it">Invia la richiesta</span><span lang="en">Send request</span></button>
-    <p class="small req-note"><span lang="it">Nessun impegno · ti rispondo di solito in giornata · i tuoi dati li uso solo per ricontattarti.</span><span lang="en">No commitment · usually a same-day reply · I only use your details to get back to you.</span></p>
-  </form>
-
-  <p class="eyebrow mt center"><span lang="it">Oppure scrivimi direttamente</span><span lang="en">Or message me directly</span></p>
-  <div class="grid3 contacts">
-    <a class="card link wa" id="c-whatsapp" href="#contatti" hidden><span class="ic-social"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.2 14.8l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0112 4zm4.5 9.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.8.8-.8 1.9s.9 2.2 1 2.4c.1.1 1.7 2.6 4.1 3.5 1.4.6 2 .6 2.7.5.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1 0 0-.2-.1-.4-.2z"/></svg></span><h3>WhatsApp</h3><p><span lang="it">Scrivimi su WhatsApp</span><span lang="en">Message me on WhatsApp</span></p></a>
-    <a class="card link" href="https://www.instagram.com/white.programming/" target="_blank" rel="noopener"><span class="ic-social"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></span><h3>Instagram</h3><p>@white.programming</p></a>
-    <a class="card link" href="https://www.tiktok.com/@white.programming" target="_blank" rel="noopener"><span class="ic-social"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 3c.35 2 1.6 3.5 3.5 3.8v2.5c-1.3 0-2.5-.4-3.5-1.1v5.7c0 3-2.3 5.1-5.1 5.1-2.7 0-4.9-2.1-4.9-4.9 0-2.7 2.1-4.8 4.8-4.8.3 0 .6 0 .8.1v2.6c-.3-.1-.6-.2-.9-.2-1.3 0-2.3 1-2.3 2.3s1 2.4 2.4 2.4c1.3 0 2.4-1 2.4-2.6V3h2.3z"/></svg></span><h3>TikTok</h3><p>@white.programming</p></a>
-    <a class="card link" id="c-email" href="mailto:whiteprogramming2026@gmail.com"><span class="ic-social"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 5.5L20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Email</h3><p>whiteprogramming2026@gmail.com</p></a>
-  </div>
-  <p class="note center"><span lang="it">Antonio · White Programming · Napoli, Italia</span><span lang="en">Antonio · White Programming · Naples, Italy</span></p>
-</section>
-</main>
-
-<footer>
-  <span>© 2026 White Programming</span>
-  <div class="social">
-    <a href="https://www.instagram.com/white.programming/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></a>
-    <a href="https://www.tiktok.com/@white.programming" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 3c.35 2 1.6 3.5 3.5 3.8v2.5c-1.3 0-2.5-.4-3.5-1.1v5.7c0 3-2.3 5.1-5.1 5.1-2.7 0-4.9-2.1-4.9-4.9 0-2.7 2.1-4.8 4.8-4.8.3 0 .6 0 .8.1v2.6c-.3-.1-.6-.2-.9-.2-1.3 0-2.3 1-2.3 2.3s1 2.4 2.4 2.4c1.3 0 2.4-1 2.4-2.6V3h2.3z"/></svg></a>
-    <a href="mailto:whiteprogramming2026@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 5.5L20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
-  </div>
-  <span><a href="termini.html"><span lang="it">Termini</span><span lang="en">Terms</span></a> · <a href="privacy.html">Privacy</a></span>
-</footer>
-
-<a id="wa-float" class="wa-float" href="#contatti" target="_blank" rel="noopener" hidden aria-label="Scrivimi su WhatsApp">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.2 14.8l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0112 4zm4.5 9.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.8.8-.8 1.9s.9 2.2 1 2.4c.1.1 1.7 2.6 4.1 3.5 1.4.6 2 .6 2.7.5.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1 0 0-.2-.1-.4-.2z"/></svg>
-  <span lang="it">Scrivimi</span><span lang="en">Message me</span>
-</a>
-
-<script src="lingua.js"></script>
-<script>
-/* === CONFIGURAZIONE — cambia solo questi due valori quando li hai === */
-// Il tuo numero WhatsApp in formato internazionale senza + né spazi (es. "393401234567").
-// Lascialo vuoto finché non hai la SIM: il tasto WhatsApp resta nascosto.
-const WHATSAPP = "393500915386"; // WhatsApp Business, numero Kena (+39 350 091 5386)
-// Link di pagamento Stripe (Payment Link). Finché è vuoto il tasto porta ai contatti.
-const STRIPE_LINK = "";
-
-(function () {
-  // WhatsApp: mostra il tasto e porta la chat con un messaggio già pronto
-  if (WHATSAPP) {
-    const testo = encodeURIComponent("Ciao! Ho visto il sito di White Programming e vorrei un preventivo.");
-    const url = "https://wa.me/" + WHATSAPP + "?text=" + testo;
-    const card = document.getElementById("c-whatsapp");
-    card.href = url; card.target = "_blank"; card.rel = "noopener"; card.hidden = false;
-    const cta = document.getElementById("cta-preventivo");
-    cta.href = url; cta.target = "_blank"; cta.rel = "noopener";
-    const flot = document.getElementById("wa-float");
-    flot.href = url; flot.hidden = false;
-  }
-  // Stripe
-  if (STRIPE_LINK) {
-    const paga = document.getElementById("paga");
-    paga.href = STRIPE_LINK; paga.target = "_blank"; paga.rel = "noopener";
-    document.getElementById("paga-nota").hidden = true;
-  }
-  // Animazione in entrata, leggera e senza librerie
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-
-  // Modulo richiesta: i pulsanti "Richiedi" riempiono il servizio scelto
-  const servInput = document.getElementById("f-servizio");
-  const servTag = document.getElementById("richiesta-tag");
-  document.querySelectorAll("[data-richiesta]").forEach(a => {
-    a.addEventListener("click", () => {
-      const v = a.getAttribute("data-richiesta");
-      if (servInput) servInput.value = v;
-      if (servTag) { servTag.querySelector("b").textContent = v; servTag.hidden = false; }
-      const msg = document.querySelector('#richiesta [name="Messaggio"]');
-      if (msg) setTimeout(() => msg.focus({ preventScroll: true }), 450);
-    });
-  });
-  // Placeholder bilingue: seguono la lingua scelta
-  function setPlaceholders() {
-    const en = document.documentElement.dataset.l === "en";
-    document.querySelectorAll("#richiesta [data-ph-it]").forEach(el => {
-      el.placeholder = en ? el.getAttribute("data-ph-en") : el.getAttribute("data-ph-it");
-    });
-  }
-  setPlaceholders();
-  document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => setTimeout(setPlaceholders, 0)));
-})();
-</script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
