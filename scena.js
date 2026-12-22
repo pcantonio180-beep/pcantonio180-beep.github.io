@@ -1820,35 +1820,36 @@ function textureCrepe() {
   return stadi;
 }
 
-/* Piccone disegnato a mano su griglia 16×16 (specchiato: impugnatura in basso a destra).
-   Testa ad arco con due punte, manico in diagonale che si innesta al centro dell'arco. */
+/* Piccone di diamante in stile Minecraft, 16×16 come un oggetto dell'inventario:
+   manico in diagonale a due toni e testa ad arco sottile che lo incrocia poco
+   prima della punta del manico. Nella scena è specchiato: impugnatura in basso a destra. */
 const PICCONE = [
   '................',
-  '....oooooo......',
-  '...oLLLDDDoo....',
-  '...oDDDDDDDDo...',
-  '....ooooSSDDDo..',
-  '........koSDDLo.',
-  '.......khWkoSDDo',
-  '......khWwk.oSDo',
-  '.....khWwk..oDDo',
-  '....khWwk...oSDo',
-  '...khWwk....oSDo',
-  '..khWwk......oDo',
-  '.khWwk.......oSo',
-  'khWwk.........o.',
-  'kWwk............',
-  '.kk.............'
+  '................',
+  '.....oooooo.....',
+  '....oLDDMMDoWh..',
+  '.....oooooDDHk..',
+  '..........WDDo..',
+  '.........WHkDDo.',
+  '........Whk.oMo.',
+  '.......WHk..oMo.',
+  '......Whk...oDo.',
+  '.....WHk....oDo.',
+  '....Whk.....oLo.',
+  '...WHk.......o..',
+  '..Whk...........',
+  '..kk............',
+  '................'
 ];
 const COLORI_PICCONE = {
-  o: '#103238',
-  L: '#b9f3ea',
-  D: '#4fd8cf',
-  S: '#239a94',
-  k: '#2a190d',
-  h: '#c38c53',
-  W: '#8f5e2f',
-  w: '#5d3a1b'
+  o: '#0d3d37',
+  L: '#8ef9ea',
+  D: '#33d6c2',
+  M: '#24ab9b',
+  h: '#9a7038',
+  H: '#7d5a2c',
+  W: '#4d3517',
+  k: '#20160a'
 };
 
 function costruisciPiccone() {
@@ -1863,9 +1864,9 @@ function costruisciPiccone() {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.72, metalness: 0 });
   const im = new THREE.InstancedMesh(geoCubo, mat, celle.length);
   const col = new THREE.Color();
-  /* impugnatura (perno della rotazione) al pixel (14, 14) dopo lo specchio */
-  const px = 14;
-  const py = 14;
+  /* impugnatura (perno della rotazione) in fondo al manico, dopo lo specchio */
+  const px = 12.5;
+  const py = 13.5;
   for (let i = 0; i < celle.length; i++) {
     const c = celle[i];
     dummy.position.set((c[0] - px) * lato, (py - c[1]) * lato, 0);
@@ -1878,8 +1879,8 @@ function costruisciPiccone() {
   }
   im.instanceMatrix.needsUpdate = true;
   if (im.instanceColor) im.instanceColor.needsUpdate = true;
-  /* punta che colpisce: pixel (14,12) dello sprite originale → (1,12) specchiato */
-  const punta = new THREE.Vector3((1 - px) * lato, (py - 12.5) * lato, 0);
+  /* punta che colpisce: fondo del pixel (13,11) dello sprite → (2,11) specchiato */
+  const punta = new THREE.Vector3((2 - px) * lato, (py - 11.5) * lato, 0);
   return { im, punta };
 }
 
@@ -1904,7 +1905,7 @@ function costruisciMinecraft() {
   crepa.visible = false;
   blocco.add(crepa);
 
-  const pG = parte(o, { pos: [1.25, -0.42, 0.05], da: [0.7, 0.5, 0], ritardo: 0.28, durata: 0.5 });
+  const pG = parte(o, { pos: [1.04, -0.33, -0.01], da: [0.7, 0.5, 0], ritardo: 0.28, durata: 0.5 });
   const perno = new THREE.Group();
   perno.rotation.y = -0.28;
   pG.add(perno);
@@ -1918,9 +1919,9 @@ function costruisciMinecraft() {
   const vPunta = new THREE.Vector3();
 
   /* angoli del colpo (radianti, intorno all'impugnatura) */
-  const A_RIPOSO = -0.8;
-  const A_CARICA = -1.38;
-  const A_COLPO = -0.27;
+  const A_RIPOSO = -0.5;
+  const A_CARICA = -1.3;
+  const A_COLPO = -0.2;
   const PERIODO = 1.3;
   let ultimoEvento = -1;
   let tImpatto = -99;

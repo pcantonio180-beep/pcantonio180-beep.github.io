@@ -421,7 +421,7 @@ async function avviaScena3D() {
   }
 
   try {
-    moduloScena = await import('./scena.js?v=20261222');
+    moduloScena = await import('./scena.js?v=20261222b');
   } catch (errore) {
     moduloScena = null;
   }
