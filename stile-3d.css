@@ -1560,7 +1560,7 @@ html[lang="en"] .lingua [data-l="en"] {
   }
 
   .sezione {
-    padding: 4.5rem 0;
+    padding: 4.5rem var(--gutter);
   }
 
   .hero {
@@ -1800,4 +1800,216 @@ html[lang="en"] .lingua [data-l="en"] {
   .progetto:hover .immagine-progetto img {
     transform: none !important;
   }
+}
+
+/* =====================================================================
+   Vetrina dei servizi e comparse (22/12/2026)
+   Desktop: elenco a sinistra, a destra il "palco" dove la scena 3D mostra
+   l'oggetto del servizio attivo. Telefono: l'oggetto sta nella metà alta
+   dello schermo, la card in quella bassa.
+   ===================================================================== */
+
+.vetrina {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.elenco-servizi {
+  display: flex;
+  flex-direction: column;
+  gap: 30vh;
+  padding-block: 16vh 42vh;
+  counter-reset: servizio;
+}
+
+.palco {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6vh;
+  pointer-events: none;
+}
+
+.vetrina .card.servizio {
+  cursor: pointer;
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease,
+    box-shadow 0.5s ease;
+}
+
+.card.servizio h3::before {
+  counter-increment: servizio;
+  content: counter(servizio, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--accent);
+  font-family: var(--font-titoli);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.vetrina.pilotata .card.servizio.appare.visibile {
+  opacity: 0.5;
+  scale: 0.965;
+}
+
+.vetrina.pilotata .card.servizio.appare.visibile.attiva {
+  opacity: 1;
+  scale: 1;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow:
+    0 1.6rem 4.2rem rgba(0, 0, 0, 0.45),
+    0 0 2.6rem rgba(var(--accent-rgb), 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.vetrina.pilotata .card.servizio.attiva::after {
+  opacity: 1;
+}
+
+.vetrina.pilotata .card.servizio:hover,
+.vetrina.pilotata .card.servizio:focus-within {
+  translate: 0 0;
+}
+
+.palco-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--bordo-vetro);
+  border-radius: 999px;
+  background: rgba(9, 13, 24, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--secondario);
+  font-family: var(--font-titoli);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  translate: 0 1rem;
+  transition: opacity 0.5s ease, translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vetrina.in-vista .palco-info {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.palco-numero {
+  min-width: 1.6em;
+  color: var(--testo);
+  font-weight: 700;
+}
+
+.palco-tacche {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.palco-tacche i {
+  width: 1.2rem;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease;
+}
+
+.palco-tacche i.attiva {
+  width: 2.4rem;
+  background: linear-gradient(90deg, var(--ciano), var(--viola));
+  box-shadow: 0 0 0.6rem rgba(62, 230, 255, 0.55);
+}
+
+.palco-nome {
+  min-width: 10rem;
+  color: var(--testo);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+/* senza WebGL: griglia semplice, niente palco */
+body.no-webgl .vetrina {
+  display: block;
+}
+
+body.no-webgl .palco {
+  display: none;
+}
+
+body.no-webgl .elenco-servizi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+  padding: 0;
+}
+
+@media (max-width: 899.98px) {
+  .vetrina {
+    display: block;
+  }
+
+  .palco {
+    display: none;
+  }
+
+  .elenco-servizi {
+    gap: 52svh;
+    padding-block: 44svh 14svh;
+  }
+}
+
+/* comparse più morbide, con piccolo ritardo a cascata (--ritardo da app.js) */
+.appare {
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--ritardo, 0s),
+    translate 1s cubic-bezier(0.16, 1, 0.3, 1) var(--ritardo, 0s);
+}
+
+.card.progetto.appare {
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--ritardo, 0s),
+    translate 1s cubic-bezier(0.16, 1, 0.3, 1) var(--ritardo, 0s),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vetrina.pilotata .card.servizio.appare.visibile {
+    scale: none;
+  }
+}
+
+/* Passi del metodo: solo titolo, centrato sul numero */
+.passo { align-items: center; }
+.passo h3:last-child { margin: 0; }
+
+/* Revisione 22/12: etichetta del palco sempre in vista, piè di pagina, vetri più pieni */
+.palco-info {
+  position: sticky;
+  bottom: 6vh;
+}
+
+.piede {
+  padding-inline: max(var(--gutter), calc((100% - 1180px) / 2));
+}
+
+.modulo {
+  background-color: rgba(8, 11, 20, 0.84);
+}
+
+#chi .vetro {
+  background-color: rgba(8, 11, 20, 0.8);
 }

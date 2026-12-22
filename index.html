@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="stile-3d.css">
+  <link rel="stylesheet" href="stile-3d.css?v=20261222">
   <script type="importmap">
     {
       "imports": {
@@ -25,7 +25,7 @@
     }
   </script>
   <noscript>
-    <style>#loader{display:none} .appare{opacity:1 !important;transform:none !important}</style>
+    <style>#loader{display:none} .appare{opacity:1 !important;transform:none !important} .vetrina{display:block} .palco{display:none} .elenco-servizi{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.25rem;padding:0}</style>
   </noscript>
 </head>
 <body>
@@ -50,7 +50,7 @@
   </header>
 
   <main>
-    <section class="sezione" id="hero">
+    <section class="sezione hero" id="hero">
       <p class="occhiello appare" data-it="Sviluppo software su misura · Napoli" data-en="Custom software development · Naples">Sviluppo software su misura · Napoli</p>
       <h1 class="titolo-hero" data-it="Il software che ti serve, fatto su misura." data-en="The software you need, built to measure.">Il software che ti serve, fatto su misura.</h1>
       <p class="sottotitolo appare" data-it="Siti, app, mondi Minecraft e Roblox, bot e video. Ti preparo un esempio gratis prima che tu paghi, con un prezzo fisso deciso prima." data-en="Websites, apps, Minecraft and Roblox worlds, bots and videos. I build you a free example before you pay, at a fixed price agreed upfront.">Siti, app, mondi Minecraft e Roblox, bot e video. Ti preparo un esempio gratis prima che tu paghi, con un prezzo fisso deciso prima.</p>
@@ -69,7 +69,8 @@
     <section class="sezione" id="servizi">
       <h2 class="titolo-sezione appare" data-it="Un unico punto per tutto il digitale" data-en="One place for all things digital">Un unico punto per tutto il digitale</h2>
 
-      <div class="griglia-servizi">
+      <div class="vetrina">
+      <div class="elenco-servizi">
         <article class="card servizio vetro appare" data-indice="0" tabindex="0">
           <span class="icona" aria-hidden="true">🌐</span>
           <h3 data-it="Siti web" data-en="Websites">Siti web</h3>
@@ -105,6 +106,14 @@
           <h3 data-it="Montaggio video" data-en="Video editing">Montaggio video</h3>
           <p data-it="Promo, reel, TikTok e video YouTube dai video che hai già girato." data-en="Promos, reels, TikTok and YouTube videos from the footage you already shot.">Promo, reel, TikTok e video YouTube dai video che hai già girato.</p>
         </article>
+      </div>
+      <div class="palco" aria-hidden="true">
+        <div class="palco-info">
+          <span class="palco-numero">01</span>
+          <span class="palco-tacche"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="palco-nome">Siti web</span>
+        </div>
+      </div>
       </div>
     </section>
 
@@ -216,6 +225,6 @@
     </p>
   </footer>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=20261222"></script>
 </body>
 </html>
