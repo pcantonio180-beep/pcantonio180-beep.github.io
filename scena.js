@@ -43,6 +43,8 @@ let indiceEvidenziato = -1;
 const servizi = [];
 const aggiornatori = [];
 const CHIAVI = [];
+let curvaPos = null;
+let curvaLook = null;
 
 let geoCubo = null;
 let geoSpigoliCubo = null;
@@ -51,6 +53,9 @@ let accento = null;
 let campoPunti = null;
 let luceCiano = null;
 let luceViola = null;
+let luceCielo = null;
+let luceKey = null;
+let luceRim = null;
 
 let gruppoLogo = null;
 let logoTenue = 1;
@@ -68,15 +73,18 @@ const cacheSmussati = new Map();
 const CIANO = 0x3ee6ff;
 const VIOLA = 0x8b5cf6;
 const SFONDO = 0x05070d;
+const RETRO = 0x1b2033;
 
-/* Posizioni nel mondo dei 6 oggetti servizio (indice 0..5) */
+/* Posizioni di riferimento dei 6 oggetti servizio (indice 0..5).
+   La x effettiva viene ricalcolata in aggiornaPosizioniServizi():
+   ±6.2 su schermi larghi (margini), ±2.6 e z-2 su schermi stretti. */
 const POS_SERVIZI = [
-  [-4.6, -1.6, -1.5],
-  [4.6, -4.2, -4.5],
-  [-4.6, -6.8, -7.5],
-  [4.6, -9.4, -10.5],
-  [-4.6, -12.0, -13.5],
-  [4.6, -14.6, -16.5]
+  [-6.2, -1.6, -2.0],
+  [6.2, -4.2, -3.2],
+  [-6.2, -6.8, -4.4],
+  [6.2, -9.4, -5.6],
+  [-6.2, -12.0, -6.8],
+  [6.2, -14.6, -8.0]
 ];
 
 /* ------------------------------ API pubblica ----------------------------- */
@@ -135,6 +143,7 @@ export async function avviaScena(canvasEl) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.8;
+  renderer.shadowMap.enabled = false;
 
   geoCubo = new THREE.BoxGeometry(1, 1, 1);
   geoSpigoliCubo = new THREE.EdgesGeometry(geoCubo);
@@ -171,11 +180,7 @@ export async function avviaScena(canvasEl) {
     /* senza environment il sito resta utilizzabile */
   }
 
-  scena.add(new THREE.AmbientLight(0x223050, 0.35));
-
-  luceCiano = new THREE.PointLight(CIANO, 60, 48, 2);
-  luceViola = new THREE.PointLight(VIOLA, 50, 48, 2);
-  scena.add(luceCiano, luceViola);
+  costruisciLuci();
 
   costruisciPercorso();
   costruisciParticelle();
@@ -185,7 +190,9 @@ export async function avviaScena(canvasEl) {
   costruisciMetodo();
   costruisciChi();
 
-  /* post-processing: bloom tenue (forza 0.55, soglia 0.2), solo desktop */
+  /* post-processing: bloom tenue, solo desktop.
+     Soglia alzata (0.45) per compensare la scena più illuminata:
+     il bagliore non deve crescere, il testo resta leggibile. */
   if (!telefono) {
     try {
       composer = new EffectComposer(renderer);
@@ -196,7 +203,7 @@ export async function avviaScena(canvasEl) {
         new THREE.Vector2(window.innerWidth, window.innerHeight),
         0.35,
         0.5,
-        0.35
+        0.45
       );
       composer.addPass(bloom);
       composer.addPass(new OutputPass());
@@ -254,22 +261,54 @@ export function impostaScroll(p) {
   scrollObiettivo = Math.min(1, Math.max(0, v));
 }
 
+/* --------------------------------- luci ---------------------------------- */
+/* Hemisphere (riempimento) + key bianca che segue la camera + rim viola
+   dietro il soggetto. Le due PointLight restano solo come accento.
+   Nessuna ombra: prestazioni. */
+
+function costruisciLuci() {
+  luceCielo = new THREE.HemisphereLight(0xbfd4ff, 0x1a1030, 0.9);
+  scena.add(luceCielo);
+
+  luceKey = new THREE.DirectionalLight(0xffffff, 1.6);
+  luceKey.castShadow = false;
+  luceKey.position.set(3, 5, 6);
+  scena.add(luceKey);
+  scena.add(luceKey.target);
+
+  luceRim = new THREE.DirectionalLight(0xa78bfa, 1.2);
+  luceRim.castShadow = false;
+  luceRim.position.set(-4, 6, -8);
+  scena.add(luceRim);
+  scena.add(luceRim.target);
+
+  luceCiano = new THREE.PointLight(CIANO, 18, 42, 2);
+  luceViola = new THREE.PointLight(VIOLA, 14, 42, 2);
+  scena.add(luceCiano, luceViola);
+}
+
 /* ------------------------------- utilità --------------------------------- */
 
 function mStd(colore, opzioni) {
   return new THREE.MeshStandardMaterial(
-    Object.assign({ color: colore, roughness: 0.5, metalness: 0.15 }, opzioni || {})
+    Object.assign({ color: colore, roughness: 0.45, metalness: 0.15 }, opzioni || {})
   );
 }
 
 function mEmi(colore, intensita, base) {
+  const i = intensita === undefined ? 0.8 : intensita;
   return new THREE.MeshStandardMaterial({
-    color: base === undefined ? 0x05070d : base,
+    color: base === undefined ? 0x0a1018 : base,
     emissive: colore,
-    emissiveIntensity: intensita === undefined ? 1.2 : intensita,
-    roughness: 0.3,
+    emissiveIntensity: Math.min(1.0, i),
+    roughness: 0.35,
     metalness: 0.0
   });
+}
+
+/* retro/pannello scuro ma visibile: niente parti nere di taglio */
+function mRetro() {
+  return mStd(RETRO, { roughness: 0.5, metalness: 0.3 });
 }
 
 function mVetro(colore, spessore) {
@@ -325,7 +364,7 @@ function bordi(mesh, colore, opacita) {
     new THREE.LineBasicMaterial({
       color: colore === undefined ? CIANO : colore,
       transparent: true,
-      opacity: opacita === undefined ? 0.45 : opacita
+      opacity: opacita === undefined ? 0.35 : opacita
     })
   );
   l.position.copy(mesh.position);
@@ -351,6 +390,16 @@ function smussato(w, h, d, r, mat, x, y, z, seg) {
   const m = new THREE.Mesh(geoSmussata(w, h, d, r, seg), mat);
   m.position.set(x || 0, y || 0, z || 0);
   return m;
+}
+
+/* pannello solido: spessore vero, retro visibile e bordo */
+function pannello(w, h, d, r, x, y, z, coloreBordo) {
+  const g = new THREE.Group();
+  const corpo = smussato(w, h, Math.max(0.14, d), r, mRetro(), 0, 0, 0, 3);
+  g.add(corpo);
+  g.add(bordi(corpo, coloreBordo === undefined ? CIANO : coloreBordo, 0.3));
+  g.position.set(x || 0, y || 0, z || 0);
+  return g;
 }
 
 function casuale(x, y) {
@@ -490,17 +539,30 @@ function costruisciLogo() {
   /* nucleo più tenue: il testo HTML sopra deve restare leggibile */
   const nucleo = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.56, 1),
-    mEmi(CIANO, 1.5, 0x081a26)
+    new THREE.MeshStandardMaterial({
+      color: 0x081a26,
+      emissive: CIANO,
+      emissiveIntensity: 1.45,
+      roughness: 0.3,
+      metalness: 0
+    })
   );
   const nucleo2 = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.34, 0),
-    mEmi(VIOLA, 1.8, 0x160a26)
+    new THREE.MeshStandardMaterial({
+      color: 0x160a26,
+      emissive: VIOLA,
+      emissiveIntensity: 1.7,
+      roughness: 0.3,
+      metalness: 0
+    })
   );
   g.add(nucleo, nucleo2);
 
   const nVoxel = telefono ? 26 : 54;
-  const anelloC = anelloVoxel(nVoxel, 2.25, CIANO, 0.42, 0.15, 0.28);
-  const anelloV = anelloVoxel(nVoxel, 2.75, VIOLA, -0.55, -0.3, -0.2);
+  /* inclinazioni non di taglio: gli anelli non diventano mai una riga */
+  const anelloC = anelloVoxel(nVoxel, 2.25, CIANO, 0.95, 0.15, 0.28);
+  const anelloV = anelloVoxel(nVoxel, 2.75, VIOLA, -1.05, -0.3, -0.2);
   g.add(anelloC, anelloV);
 
   scena.add(g);
@@ -528,38 +590,41 @@ function costruisciLogo() {
 
 function objBrowser() {
   const g = new THREE.Group();
-  const scuro = mStd(0x0b1424, { roughness: 0.35, metalness: 0.5 });
-  const barra = mStd(0x182238, { roughness: 0.4, metalness: 0.45 });
 
-  /* finestra del browser con bordi smussati */
-  g.add(smussato(3.0, 1.95, 0.16, 0.07, scuro, 0, 0, 0, 3));
+  /* corpo della finestra: spessore vero + retro visibile + bordo */
+  const corpo = smussato(3.0, 1.95, 0.18, 0.07, mRetro(), 0, 0, 0, 3);
+  g.add(corpo);
+  g.add(bordi(corpo, CIANO, 0.32));
+
+  /* facciata */
+  g.add(smussato(2.88, 1.83, 0.14, 0.05, mStd(0x16203a, { roughness: 0.45, metalness: 0.25 }), 0, -0.06, 0.09, 3));
   /* barra superiore */
-  g.add(smussato(2.96, 0.46, 0.18, 0.06, barra, 0, 0.74, 0.015));
+  g.add(smussato(2.9, 0.44, 0.16, 0.06, mStd(0x2a3a60, { roughness: 0.45, metalness: 0.35 }), 0, 0.73, 0.1, 3));
 
   /* puntini di navigazione */
   const colori = [VIOLA, CIANO, 0xe8ecf5];
   for (let i = 0; i < 3; i++) {
-    g.add(sfera(0.07, mEmi(colori[i], 1.6), -1.22 + i * 0.24, 0.74, 0.115, 12));
+    g.add(sfera(0.07, mEmi(colori[i], 0.8), -1.2 + i * 0.24, 0.73, 0.2, 12));
   }
   /* barra URL */
-  g.add(smussato(1.55, 0.2, 0.06, 0.09, mStd(0x223050, { roughness: 0.5 }), 0.42, 0.74, 0.1));
-  g.add(cubo(0.72, 0.04, 0.02, mEmi(CIANO, 0.7), 0.22, 0.74, 0.135));
+  g.add(smussato(1.5, 0.22, 0.14, 0.09, mStd(0x38496f, { roughness: 0.45 }), 0.42, 0.73, 0.16, 3));
+  g.add(cubo(0.72, 0.05, 0.12, mEmi(CIANO, 0.7), 0.22, 0.73, 0.2));
 
   /* contenuto: blocco immagine viola + righe di testo */
-  g.add(smussato(1.1, 0.7, 0.05, 0.05, mEmi(VIOLA, 0.5), -0.78, 0.1, 0.1));
+  g.add(smussato(1.1, 0.7, 0.14, 0.05, mStd(0x8b5cf6, { roughness: 0.45, metalness: 0.2, emissive: 0x4c2a9e, emissiveIntensity: 0.6 }), -0.78, 0.1, 0.16, 3));
   for (let i = 0; i < 4; i++) {
-    g.add(smussato(1.08 - i * 0.18, 0.09, 0.04, 0.04, mEmi(0xdfe7f5, 0.45), 0.6, 0.38 - i * 0.21, 0.1));
+    g.add(smussato(1.08 - i * 0.18, 0.1, 0.12, 0.04, mEmi(0xdfe7f5, 0.6), 0.6, 0.38 - i * 0.21, 0.16, 2));
   }
   for (let i = 0; i < 2; i++) {
-    g.add(smussato(2.45 - i * 0.6, 0.07, 0.04, 0.03, mEmi(0x9aa4b8, 0.32), -0.1, -0.46 - i * 0.2, 0.1));
+    g.add(smussato(2.45 - i * 0.6, 0.08, 0.12, 0.03, mEmi(0x9aa4b8, 0.6), -0.1, -0.46 - i * 0.2, 0.16, 2));
   }
   /* bottone call-to-action */
-  g.add(smussato(0.72, 0.24, 0.06, 0.1, mEmi(CIANO, 0.95), 0.95, -0.64, 0.11));
+  g.add(smussato(0.72, 0.24, 0.14, 0.1, mEmi(CIANO, 0.9, 0x0a2a33), 0.95, -0.64, 0.17, 3));
 
   /* cubetti orbitanti */
   const satellite = new THREE.Group();
-  const matSat = mEmi(VIOLA, 1.2);
-  for (let i = 0; i < 3; i++) satellite.add(cubo(0.13, 0.13, 0.13, matSat));
+  const matSat = mEmi(VIOLA, 0.85);
+  for (let i = 0; i < 3; i++) satellite.add(cubo(0.14, 0.14, 0.14, matSat));
   g.add(satellite);
   aggiornatori.push((t) => {
     for (let i = 0; i < satellite.children.length; i++) {
@@ -576,31 +641,36 @@ function objApp() {
 
   /* monitor */
   const monitor = new THREE.Group();
-  monitor.add(smussato(2.0, 1.3, 0.12, 0.06, mStd(0x121a2c, { roughness: 0.4, metalness: 0.55 }), 0, 0, 0, 3));
-  monitor.add(smussato(1.8, 1.1, 0.03, 0.03, mEmi(CIANO, 0.45), 0, 0.02, 0.07));
+  const corpoMonitor = smussato(2.0, 1.3, 0.18, 0.06, mRetro(), 0, 0, 0, 3);
+  monitor.add(corpoMonitor);
+  monitor.add(bordi(corpoMonitor, CIANO, 0.3));
+  /* schermo acceso, spessore reale */
+  monitor.add(smussato(1.8, 1.1, 0.14, 0.04, mEmi(CIANO, 0.65, 0x0b2a38), 0, 0.02, 0.1, 3));
   for (let i = 0; i < 5; i++) {
     monitor.add(
-      cubo(0.95 - (i % 3) * 0.26, 0.05, 0.012, mEmi(0xe8ecf5, 0.8), -0.3 + (i % 3) * 0.12, 0.36 - i * 0.17, 0.09)
+      cubo(0.95 - (i % 3) * 0.26, 0.06, 0.12, mEmi(0xe8ecf5, 0.7), -0.3 + (i % 3) * 0.12, 0.36 - i * 0.17, 0.18)
     );
   }
-  monitor.add(cubo(0.14, 0.4, 0.14, mStd(0x2a3550, { metalness: 0.6 }), 0, -0.85, 0));
-  monitor.add(smussato(0.8, 0.08, 0.4, 0.04, mStd(0x2a3550, { metalness: 0.6 }), 0, -1.06, 0));
+  monitor.add(cubo(0.16, 0.4, 0.16, mStd(0x39476b, { metalness: 0.5, roughness: 0.45 }), 0, -0.85, 0));
+  monitor.add(smussato(0.8, 0.1, 0.4, 0.04, mStd(0x39476b, { metalness: 0.5, roughness: 0.45 }), 0, -1.06, 0, 3));
   monitor.position.set(-0.55, 0.25, 0);
   monitor.rotation.y = 0.24;
   g.add(monitor);
 
   /* telefono con schermo acceso */
   const tel = new THREE.Group();
-  tel.add(smussato(0.74, 1.5, 0.11, 0.1, mStd(0x0d1526, { roughness: 0.3, metalness: 0.65 }), 0, 0, 0, 3));
-  tel.add(smussato(0.62, 1.34, 0.03, 0.06, mEmi(VIOLA, 0.85, 0x120a26), 0, 0, 0.055));
-  tel.add(cubo(0.2, 0.04, 0.02, mStd(0x05070d), 0, 0.6, 0.08));
-  const icone = mEmi(CIANO, 1.4);
+  const corpoTel = smussato(0.76, 1.52, 0.16, 0.1, mRetro(), 0, 0, 0, 3);
+  tel.add(corpoTel);
+  tel.add(bordi(corpoTel, VIOLA, 0.3));
+  tel.add(smussato(0.62, 1.34, 0.14, 0.06, mEmi(VIOLA, 0.8, 0x1a1036), 0, 0, 0.08, 3));
+  tel.add(cubo(0.2, 0.05, 0.12, mStd(0x0a0f18, { roughness: 0.45 }), 0, 0.6, 0.16));
+  const icone = mEmi(CIANO, 0.9, 0x0a2a33);
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 2; c++) {
-      tel.add(smussato(0.16, 0.16, 0.02, 0.045, icone, -0.14 + c * 0.28, 0.28 - r * 0.3, 0.08));
+      tel.add(smussato(0.17, 0.17, 0.12, 0.045, icone, -0.14 + c * 0.28, 0.28 - r * 0.3, 0.16, 2));
     }
   }
-  tel.add(cubo(0.24, 0.035, 0.02, mEmi(CIANO, 1.1), 0, -0.58, 0.08));
+  tel.add(cubo(0.24, 0.04, 0.12, mEmi(CIANO, 0.85), 0, -0.58, 0.16));
   tel.position.set(1.05, -0.25, 0.55);
   tel.rotation.set(0.08, -0.35, 0.07);
   g.add(tel);
@@ -625,13 +695,13 @@ function textureVoxel(tipo) {
       let r, gg, b;
       const erba = tipo === 'top' || (tipo === 'lato' && y < 3 + Math.floor(casuale(x, 7) * 2));
       if (erba) {
-        r = 94 + v * 22;
-        gg = 157 + v * 26;
-        b = 74 + v * 18;
+        r = 104 + v * 22;
+        gg = 176 + v * 26;
+        b = 82 + v * 18;
       } else {
-        r = 134 + v * 24;
-        gg = 96 + v * 20;
-        b = 67 + v * 16;
+        r = 146 + v * 24;
+        gg = 106 + v * 20;
+        b = 74 + v * 16;
       }
       ctx.fillStyle =
         'rgb(' +
@@ -653,16 +723,16 @@ function objMinecraft() {
   const g = new THREE.Group();
 
   /* blocco d'erba con texture pixel generata su canvas */
-  const lato = new THREE.MeshStandardMaterial({ map: textureVoxel('lato'), roughness: 0.95, metalness: 0 });
-  const top = new THREE.MeshStandardMaterial({ map: textureVoxel('top'), roughness: 0.95, metalness: 0 });
-  const sotto = new THREE.MeshStandardMaterial({ map: textureVoxel('terra'), roughness: 0.95, metalness: 0 });
+  const lato = new THREE.MeshStandardMaterial({ map: textureVoxel('lato'), roughness: 0.85, metalness: 0.05 });
+  const top = new THREE.MeshStandardMaterial({ map: textureVoxel('top'), roughness: 0.85, metalness: 0.05 });
+  const sotto = new THREE.MeshStandardMaterial({ map: textureVoxel('terra'), roughness: 0.85, metalness: 0.05 });
   const blocco = new THREE.Mesh(geoCubo, [lato, lato, top, sotto, lato, lato]);
-  blocco.scale.setScalar(1.15);
+  blocco.scale.setScalar(1.2);
   blocco.position.set(-0.55, -0.05, 0);
   g.add(blocco);
   const spigoli = new THREE.LineSegments(
     geoSpigoliCubo,
-    new THREE.LineBasicMaterial({ color: 0x0a0f18, transparent: true, opacity: 0.55 })
+    new THREE.LineBasicMaterial({ color: 0x141c2c, transparent: true, opacity: 0.5 })
   );
   spigoli.scale.copy(blocco.scale);
   spigoli.position.copy(blocco.position);
@@ -670,23 +740,24 @@ function objMinecraft() {
 
   /* piccone di diamante in stile pixel */
   const piccone = new THREE.Group();
-  const legno = mStd(0x8a5a33, { roughness: 0.85 });
-  const diamante = mStd(0x4fd6e0, { roughness: 0.3, metalness: 0.35, emissive: 0x1b6f7a, emissiveIntensity: 0.6 });
+  const legno = mStd(0xa06a3c, { roughness: 0.75 });
+  const diamante = mStd(0x5fe4ee, { roughness: 0.4, metalness: 0.35, emissive: 0x1b6f7a, emissiveIntensity: 0.6 });
   for (let i = 0; i < 5; i++) {
-    piccone.add(cubo(0.14, 0.14, 0.14, legno, -0.34 + i * 0.12, -0.5 + i * 0.14, 0));
+    piccone.add(cubo(0.16, 0.16, 0.16, legno, -0.34 + i * 0.12, -0.5 + i * 0.14, 0));
   }
   const testa = [
     [-0.4, 0.3], [-0.26, 0.44], [-0.1, 0.53], [0.07, 0.56], [0.24, 0.5], [0.38, 0.38], [0.47, 0.24]
   ];
   for (let i = 0; i < testa.length; i++) {
-    piccone.add(cubo(0.17, 0.17, 0.17, diamante, testa[i][0], testa[i][1], 0));
+    piccone.add(cubo(0.18, 0.18, 0.18, diamante, testa[i][0], testa[i][1], 0));
   }
   piccone.position.set(0.85, 0.05, 0.35);
   piccone.rotation.z = -0.35;
   g.add(piccone);
 
-  aggiornatori.push((t, dt) => {
-    blocco.rotation.y += dt * 0.35 * movimento;
+  /* niente giro completo: solo oscillazione, il retro non compare di colpo */
+  aggiornatori.push((t) => {
+    blocco.rotation.y = Math.sin(t * 0.4) * 0.5 * movimento;
     spigoli.rotation.y = blocco.rotation.y;
     piccone.rotation.z = -0.35 + Math.sin(t * 1.1) * 0.22 * movimento;
     piccone.position.y = 0.05 + Math.sin(t * 0.8) * 0.1 * movimento;
@@ -696,37 +767,43 @@ function objMinecraft() {
 
 function objRoblox() {
   const g = new THREE.Group();
-  const pelle = mStd(0xf7cf6b, { roughness: 0.55 });
-  const maglia = mStd(0x36d8f0, { roughness: 0.5, emissive: 0x0d4a58, emissiveIntensity: 0.5 });
-  const pantaloni = mStd(0x5a3fb8, { roughness: 0.55, emissive: 0x241560, emissiveIntensity: 0.35 });
-  const nero = mStd(0x0a0f18, { roughness: 0.4 });
+  const pelle = mStd(0xffd77a, { roughness: 0.45, metalness: 0.05 });
+  const maglia = mStd(0x3ee6ff, { roughness: 0.45, metalness: 0.1, emissive: 0x0d4a58, emissiveIntensity: 0.6 });
+  const pantaloni = mStd(0x7c5cf0, { roughness: 0.45, metalness: 0.1, emissive: 0x2a1a66, emissiveIntensity: 0.6 });
+  const nero = mStd(0x141c2c, { roughness: 0.45 });
 
-  /* personaggio a blocchi, con spigoli appena smussati */
-  const testa = smussato(0.64, 0.64, 0.64, 0.08, pelle, 0, 1.0, 0, 3);
+  /* testa: cubo smussato, proporzioni pulite */
+  const testa = smussato(0.62, 0.62, 0.62, 0.1, pelle, 0, 1.02, 0, 3);
   g.add(testa);
-  g.add(cubo(0.1, 0.13, 0.03, nero, -0.15, 1.06, 0.33));
-  g.add(cubo(0.1, 0.13, 0.03, nero, 0.15, 1.06, 0.33));
-  g.add(cubo(0.26, 0.05, 0.03, nero, 0, 0.86, 0.33));
-  g.add(cubo(0.05, 0.05, 0.03, nero, -0.15, 0.89, 0.33));
-  g.add(cubo(0.05, 0.05, 0.03, nero, 0.15, 0.89, 0.33));
+  const viso = new THREE.Group();
+  viso.add(cubo(0.1, 0.13, 0.06, nero, -0.15, 0.05, 0.3));
+  viso.add(cubo(0.1, 0.13, 0.06, nero, 0.15, 0.05, 0.3));
+  viso.add(cubo(0.26, 0.05, 0.06, nero, 0, -0.15, 0.3));
+  viso.add(cubo(0.05, 0.05, 0.06, nero, -0.15, -0.12, 0.3));
+  viso.add(cubo(0.05, 0.05, 0.06, nero, 0.15, -0.12, 0.3));
+  testa.add(viso);
 
-  const busto = smussato(0.74, 0.84, 0.44, 0.06, maglia, 0, 0.26, 0, 3);
+  /* busto */
+  const busto = smussato(0.72, 0.8, 0.42, 0.07, maglia, 0, 0.28, 0, 3);
   g.add(busto);
+  g.add(cubo(0.3, 0.16, 0.06, mEmi(VIOLA, 0.7), 0, 0.4, 0.22));
 
+  /* braccia separate */
   const braccioS = new THREE.Group();
-  braccioS.add(smussato(0.26, 0.78, 0.26, 0.06, pelle, 0, -0.39, 0));
-  braccioS.position.set(-0.53, 0.64, 0);
+  braccioS.add(smussato(0.24, 0.76, 0.26, 0.06, pelle, 0, -0.38, 0, 3));
+  braccioS.position.set(-0.5, 0.64, 0);
   const braccioD = new THREE.Group();
-  braccioD.add(smussato(0.26, 0.78, 0.26, 0.06, pelle, 0, -0.39, 0));
-  braccioD.position.set(0.53, 0.64, 0);
+  braccioD.add(smussato(0.24, 0.76, 0.26, 0.06, pelle, 0, -0.38, 0, 3));
+  braccioD.position.set(0.5, 0.64, 0);
   g.add(braccioS, braccioD);
 
+  /* gambe separate */
   const gambaS = new THREE.Group();
-  gambaS.add(smussato(0.3, 0.8, 0.3, 0.06, pantaloni, 0, -0.4, 0));
-  gambaS.position.set(-0.19, -0.16, 0);
+  gambaS.add(smussato(0.3, 0.78, 0.32, 0.06, pantaloni, 0, -0.39, 0, 3));
+  gambaS.position.set(-0.18, -0.12, 0);
   const gambaD = new THREE.Group();
-  gambaD.add(smussato(0.3, 0.8, 0.3, 0.06, pantaloni, 0, -0.4, 0));
-  gambaD.position.set(0.19, -0.16, 0);
+  gambaD.add(smussato(0.3, 0.78, 0.32, 0.06, pantaloni, 0, -0.39, 0, 3));
+  gambaD.position.set(0.18, -0.12, 0);
   g.add(gambaS, gambaD);
 
   const contenitore = new THREE.Group();
@@ -747,20 +824,20 @@ function objRoblox() {
 
 function ingranaggio(raggio, denti, colore) {
   const g = new THREE.Group();
-  const mat = mStd(colore, { roughness: 0.35, metalness: 0.75, emissive: colore, emissiveIntensity: 0.22 });
-  g.add(new THREE.Mesh(new THREE.TorusGeometry(raggio, 0.055, 8, 28), mat));
+  const mat = mStd(colore, { roughness: 0.4, metalness: 0.7, emissive: colore, emissiveIntensity: 0.3 });
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(raggio, 0.07, 8, 28), mat));
   for (let i = 0; i < denti; i++) {
     const a = (i / denti) * Math.PI * 2;
-    const d = cubo(0.11, 0.11, 0.09, mat, Math.cos(a) * raggio, Math.sin(a) * raggio, 0);
+    const d = cubo(0.13, 0.13, 0.12, mat, Math.cos(a) * raggio, Math.sin(a) * raggio, 0);
     d.rotation.z = a;
     g.add(d);
   }
   for (let i = 0; i < 3; i++) {
-    const r = cubo(raggio * 1.7, 0.05, 0.06, mat, 0, 0, 0);
+    const r = cubo(raggio * 1.7, 0.07, 0.1, mat, 0, 0, 0);
     r.rotation.z = (i * Math.PI) / 3;
     g.add(r);
   }
-  const mozzo = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.11, 12), mat);
+  const mozzo = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.14, 12), mat);
   mozzo.rotation.x = Math.PI / 2;
   g.add(mozzo);
   return g;
@@ -768,30 +845,30 @@ function ingranaggio(raggio, denti, colore) {
 
 function objBot() {
   const g = new THREE.Group();
-  const scocca = mStd(0x8b5cf6, { roughness: 0.35, metalness: 0.4, emissive: 0x2a1a55, emissiveIntensity: 0.5 });
-  const scuro = mStd(0x141c30, { roughness: 0.4, metalness: 0.6 });
+  const scocca = mStd(0x9d7bff, { roughness: 0.45, metalness: 0.35, emissive: 0x33206b, emissiveIntensity: 0.6 });
+  const scuro = mStd(0x232f4d, { roughness: 0.45, metalness: 0.5 });
 
   /* corpo arrotondato */
   g.add(smussato(1.0, 0.85, 0.66, 0.12, scocca, 0, -0.25, 0, 3));
-  g.add(smussato(0.52, 0.3, 0.05, 0.06, mEmi(CIANO, 0.8), 0, -0.22, 0.34));
+  g.add(smussato(0.52, 0.3, 0.14, 0.06, mEmi(CIANO, 0.75, 0x0a2a33), 0, -0.22, 0.32, 3));
 
   /* testa con visore e occhi luminosi */
   g.add(smussato(0.84, 0.62, 0.62, 0.12, scuro, 0, 0.48, 0, 3));
-  g.add(smussato(0.62, 0.26, 0.06, 0.08, mStd(0x060a14, { roughness: 0.25, metalness: 0.8 }), 0, 0.5, 0.3));
-  const occhi = mEmi(CIANO, 2.2);
-  g.add(sfera(0.085, occhi, -0.16, 0.5, 0.35, 14));
-  g.add(sfera(0.085, occhi, 0.16, 0.5, 0.35, 14));
-  g.add(cubo(0.26, 0.04, 0.03, mEmi(VIOLA, 1.4), 0, 0.28, 0.33));
+  g.add(smussato(0.62, 0.26, 0.14, 0.08, mStd(0x111a2e, { roughness: 0.3, metalness: 0.7 }), 0, 0.5, 0.28, 3));
+  const occhi = mEmi(CIANO, 0.9, 0x0a2a33);
+  g.add(sfera(0.085, occhi, -0.16, 0.5, 0.36, 14));
+  g.add(sfera(0.085, occhi, 0.16, 0.5, 0.36, 14));
+  g.add(cubo(0.26, 0.05, 0.12, mEmi(VIOLA, 0.7), 0, 0.28, 0.33));
 
   const antenna = new THREE.Group();
-  antenna.add(cubo(0.05, 0.34, 0.05, scuro, 0, 0.17, 0));
-  const punta = sfera(0.11, mEmi(VIOLA, 2.4), 0, 0.4, 0, 14);
+  antenna.add(cubo(0.06, 0.34, 0.06, scuro, 0, 0.17, 0));
+  const punta = sfera(0.11, mEmi(VIOLA, 0.85, 0x1a1036), 0, 0.4, 0, 14);
   antenna.add(punta);
   antenna.position.set(0, 0.78, 0);
   g.add(antenna);
 
-  g.add(smussato(0.2, 0.52, 0.2, 0.08, scocca, -0.63, -0.2, 0));
-  g.add(smussato(0.2, 0.52, 0.2, 0.08, scocca, 0.63, -0.2, 0));
+  g.add(smussato(0.22, 0.52, 0.22, 0.08, scocca, -0.63, -0.2, 0, 3));
+  g.add(smussato(0.22, 0.52, 0.22, 0.08, scocca, 0.63, -0.2, 0, 3));
 
   const ing1 = ingranaggio(0.36, 10, CIANO);
   ing1.position.set(-1.15, 0.45, -0.2);
@@ -803,52 +880,59 @@ function objBot() {
     ing1.rotation.z += dt * 0.9 * movimento;
     ing2.rotation.z -= dt * 1.25 * movimento;
     antenna.rotation.z = Math.sin(t * 1.6) * 0.18 * movimento;
-    punta.material.emissiveIntensity = 2.0 + Math.sin(t * 3.2) * 0.8 * movimento;
-    occhi.emissiveIntensity = 2.0 + Math.sin(t * 2.1) * 0.5 * movimento;
+    punta.material.emissiveIntensity = 0.82 + Math.sin(t * 3.2) * 0.14 * movimento;
+    occhi.emissiveIntensity = 0.86 + Math.sin(t * 2.1) * 0.12 * movimento;
   });
   return g;
 }
 
 function objVideo() {
   const g = new THREE.Group();
-  const scuro = mStd(0x101828, { roughness: 0.45, metalness: 0.35 });
-  const nero = mStd(0x05070d, { roughness: 0.5 });
-  const bianco = mStd(0xe8ecf5, { roughness: 0.5, emissive: 0x3a4152, emissiveIntensity: 0.3 });
+  const bianco = mStd(0xf2f5fb, { roughness: 0.45, metalness: 0.1 });
+  const neroScocca = mStd(0x141c2c, { roughness: 0.45, metalness: 0.3 });
 
-  /* tavola della claquette */
-  g.add(smussato(1.8, 1.05, 0.1, 0.05, scuro, 0, -0.22, 0, 3));
+  /* tavola del ciak: solida, spessore vero, retro visibile, bordo */
+  const tavola = smussato(1.8, 1.05, 0.18, 0.05, mRetro(), 0, -0.22, 0, 3);
+  g.add(tavola);
+  g.add(bordi(tavola, CIANO, 0.3));
+  g.add(smussato(1.68, 0.93, 0.14, 0.04, mStd(0x22304e, { roughness: 0.45, metalness: 0.25 }), 0, -0.22, 0.1, 3));
   for (let i = 0; i < 3; i++) {
-    g.add(cubo(1.45, 0.045, 0.02, mEmi(0x9aa4b8, 0.5), -0.05, -0.06 - i * 0.24, 0.06));
+    g.add(cubo(1.4, 0.06, 0.12, mEmi(0xdfe7f5, 0.6), -0.05, -0.06 - i * 0.24, 0.18));
   }
-  g.add(cubo(0.5, 0.05, 0.02, mEmi(VIOLA, 0.9), 0.5, -0.06, 0.06));
+  g.add(cubo(0.5, 0.07, 0.12, mEmi(VIOLA, 0.8), 0.5, -0.06, 0.18));
 
-  /* battente con strisce bianche e nere */
+  /* battente con strisce bianche e nere, tutto opaco */
   const battente = new THREE.Group();
-  battente.add(smussato(1.8, 0.28, 0.1, 0.04, nero, 0.9, 0, 0));
+  const asse = smussato(1.8, 0.28, 0.16, 0.04, neroScocca, 0.9, 0, 0, 3);
+  battente.add(asse);
+  battente.add(bordi(asse, VIOLA, 0.25));
   for (let i = 0; i < 6; i++) {
-    const s = cubo(0.15, 0.28, 0.02, bianco, 0.2 + i * 0.29, 0, 0.06);
+    const s = cubo(0.16, 0.28, 0.14, bianco, 0.2 + i * 0.29, 0, 0.06);
     s.rotation.z = 0.35;
     battente.add(s);
   }
-  battente.position.set(-0.9, 0.36, 0.01);
+  battente.position.set(-0.9, 0.36, 0.02);
   g.add(battente);
 
-  /* triangolo play */
-  const play = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.36, 3), mEmi(CIANO, 1.8));
+  /* triangolo play acceso */
+  const play = new THREE.Mesh(
+    new THREE.ConeGeometry(0.24, 0.36, 3),
+    mEmi(CIANO, 0.9, 0x0a2a33)
+  );
   play.rotation.z = -Math.PI / 2;
   play.rotation.y = Math.PI / 6;
-  play.position.set(0.55, -0.45, 0.16);
+  play.position.set(0.55, -0.45, 0.24);
   g.add(play);
 
-  /* striscia di pellicola */
+  /* striscia di pellicola, solida */
   const pellicola = new THREE.Group();
-  const base = cubo(2.5, 0.36, 0.02, mStd(0x0b1220, { roughness: 0.6 }), 0, 0, 0);
-  pellicola.add(base, bordi(base, VIOLA, 0.3));
+  const base = cubo(2.5, 0.36, 0.16, mRetro(), 0, 0, 0);
+  pellicola.add(base, bordi(base, VIOLA, 0.28));
   for (let i = 0; i < 11; i++) {
     const x = -1.15 + i * 0.23;
-    pellicola.add(cubo(0.1, 0.07, 0.03, mEmi(0xe8ecf5, 0.7), x, 0.13, 0.02));
-    pellicola.add(cubo(0.1, 0.07, 0.03, mEmi(0xe8ecf5, 0.7), x, -0.13, 0.02));
-    if (i % 2 === 0) pellicola.add(cubo(0.16, 0.14, 0.03, mEmi(VIOLA, 0.8), x, 0, 0.02));
+    pellicola.add(cubo(0.1, 0.07, 0.14, mEmi(0xe8ecf5, 0.65), x, 0.13, 0.05));
+    pellicola.add(cubo(0.1, 0.07, 0.14, mEmi(0xe8ecf5, 0.65), x, -0.13, 0.05));
+    if (i % 2 === 0) pellicola.add(cubo(0.16, 0.14, 0.14, mEmi(VIOLA, 0.75), x, 0, 0.05));
   }
   pellicola.position.set(0, -1.05, 0.25);
   pellicola.rotation.set(0.2, 0, -0.08);
@@ -868,11 +952,12 @@ function aggiungiServizio(indice, gruppo, opzioni) {
   const p = POS_SERVIZI[indice];
   const base = new THREE.Vector3(p[0], p[1], p[2]);
   gruppo.position.copy(base);
-  const scala = opts.scala || 1;
+  const scala = (opts.scala || 1) * 1.1;
   gruppo.scale.setScalar(scala);
 
+  /* alone: sempre rivolto verso la camera, mai visto di taglio (niente riga) */
   const alone = new THREE.Mesh(
-    new THREE.TorusGeometry(2.05, 0.016, 8, 72),
+    new THREE.TorusGeometry(2.05, 0.02, 8, 72),
     new THREE.MeshBasicMaterial({
       color: CIANO,
       transparent: true,
@@ -893,7 +978,12 @@ function aggiungiServizio(indice, gruppo, opzioni) {
     for (const m of lista) {
       if (!m || !m.emissive || visti.has(m)) continue;
       visti.add(m);
-      materiali.push({ m: m, colore: m.emissive.clone(), intensita: m.emissiveIntensity });
+      const acceso = m.emissive.getHex() !== 0x000000;
+      materiali.push({
+        m: m,
+        colore: m.emissive.clone(),
+        intensita: acceso ? Math.min(1.0, m.emissiveIntensity) : 0
+      });
     }
   });
 
@@ -905,6 +995,7 @@ function aggiungiServizio(indice, gruppo, opzioni) {
     alone: alone,
     materiali: materiali,
     spin: !!opts.spin,
+    ampiezza: opts.ampiezza === undefined ? 0.45 : opts.ampiezza,
     fase: indice * 1.7,
     e: 0,
     alvo: 0,
@@ -912,13 +1003,26 @@ function aggiungiServizio(indice, gruppo, opzioni) {
   });
 }
 
+/* oggetti ai lati dello schermo: il centro resta libero per le card */
+function aggiornaPosizioniServizi() {
+  const largo = camera ? camera.aspect >= 1.1 : true;
+  for (let i = 0; i < servizi.length; i++) {
+    const s = servizi[i];
+    const p = POS_SERVIZI[i];
+    const segno = p[0] < 0 ? -1 : 1;
+    s.base.set(segno * (largo ? 6.2 : 2.6), p[1], p[2] + (largo ? 0 : -2));
+    s.gruppo.position.copy(s.base);
+  }
+}
+
 function costruisciServizi() {
   aggiungiServizio(0, objBrowser(), {});
   aggiungiServizio(1, objApp(), {});
-  aggiungiServizio(2, objMinecraft(), { spin: true, scala: 1.05 });
+  aggiungiServizio(2, objMinecraft(), { ampiezza: 0.6, scala: 1.05 });
   aggiungiServizio(3, objRoblox(), {});
   aggiungiServizio(4, objBot(), {});
   aggiungiServizio(5, objVideo(), {});
+  aggiornaPosizioniServizi();
 }
 
 /* --------------------------- decorazioni di sezione ---------------------- */
@@ -939,11 +1043,12 @@ function costruisciProgetti() {
   const pannelli = [];
   for (let i = 0; i < 3; i++) {
     const p = new THREE.Group();
-    const lastra = smussato(2.4, 1.5, 0.08, 0.06, mStd(0x0a1120, { roughness: 0.3, metalness: 0.55 }));
+    const lastra = smussato(2.4, 1.5, 0.16, 0.06, mRetro(), 0, 0, 0, 3);
     p.add(lastra);
-    p.add(smussato(2.1, 0.9, 0.02, 0.03, mEmi(i === 1 ? VIOLA : CIANO, 0.4), 0, 0.16, 0.05));
-    p.add(cubo(1.4, 0.06, 0.02, mEmi(0xe8ecf5, 0.55), -0.3, -0.45, 0.05));
-    p.add(cubo(0.8, 0.05, 0.02, mEmi(0x9aa4b8, 0.35), -0.6, -0.58, 0.05));
+    p.add(bordi(lastra, i === 1 ? VIOLA : CIANO, 0.28));
+    p.add(smussato(2.1, 0.9, 0.14, 0.03, mEmi(i === 1 ? VIOLA : CIANO, 0.6, 0x0d1a2c), 0, 0.16, 0.09, 3));
+    p.add(cubo(1.4, 0.07, 0.12, mEmi(0xe8ecf5, 0.6), -0.3, -0.45, 0.16));
+    p.add(cubo(0.8, 0.06, 0.12, mEmi(0x9aa4b8, 0.6), -0.6, -0.58, 0.16));
     p.position.set(-3.15 + i * 3.15, i === 1 ? 0.25 : -0.15, i === 1 ? 0.5 : 0);
     p.rotation.y = (1 - i) * 0.28;
     g.add(p);
@@ -951,10 +1056,10 @@ function costruisciProgetti() {
   }
   scena.add(g);
 
-  /* anelli di voxel lungo il corridoio: la camera ci passa in mezzo */
-  anelloDecor(telefono ? 14 : 22, 3.4, CIANO, 0.5, 0.2, 0.2, 0, -19.6, 1.4);
-  anelloDecor(telefono ? 14 : 22, 3.7, VIOLA, -0.42, 0.3, -0.16, 0, -21.8, 0.4);
-  anelloDecor(telefono ? 12 : 20, 3.3, CIANO, 0.55, -0.28, 0.18, 0, -23.6, 1.6);
+  /* anelli quasi frontali: la camera ci passa in mezzo, mai di taglio */
+  anelloDecor(telefono ? 14 : 22, 3.4, CIANO, 1.22, 0.2, 0.2, 0, -19.6, 1.4);
+  anelloDecor(telefono ? 14 : 22, 3.7, VIOLA, -1.28, 0.3, -0.16, 0, -21.8, 0.4);
+  anelloDecor(telefono ? 12 : 20, 3.3, CIANO, 1.3, -0.28, 0.18, 0, -23.6, 1.6);
 
   aggiornatori.push((t) => {
     for (let i = 0; i < pannelli.length; i++) {
@@ -969,36 +1074,37 @@ function costruisciMetodo() {
   const g = new THREE.Group();
   g.position.set(0, -23.8, -6);
 
-  const asta = cubo(0.05, 4.2, 0.05, mEmi(CIANO, 0.9), 0, 0, 0);
+  const asta = cubo(0.06, 4.2, 0.06, mEmi(CIANO, 0.8), 0, 0, 0);
   g.add(asta);
 
   const nodi = [];
   for (let i = 0; i < 4; i++) {
     const y = 1.6 - i * 1.07;
     const colore = i % 2 === 0 ? CIANO : VIOLA;
-    const n = sfera(0.17, mEmi(colore, 1.8), 0, y, 0, 18);
+    const n = sfera(0.17, mEmi(colore, 1.0), 0, y, 0, 18);
     g.add(n);
     const anello = new THREE.Mesh(
-      new THREE.TorusGeometry(0.34, 0.015, 8, 40),
-      new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.55, depthWrite: false })
+      new THREE.TorusGeometry(0.34, 0.018, 8, 40),
+      new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.5, depthWrite: false })
     );
     anello.position.set(0, y, 0);
-    anello.rotation.x = Math.PI / 2;
     g.add(anello);
-    const voxel = cubo(0.14, 0.14, 0.14, mEmi(colore, 1.1), 0.7, y, 0);
+    const voxel = cubo(0.15, 0.15, 0.15, mEmi(colore, 0.9), 0.7, y, 0);
     g.add(voxel);
     nodi.push({ n: n, anello: anello, voxel: voxel, y: y, i: i });
   }
   scena.add(g);
 
-  anelloDecor(telefono ? 12 : 18, 2.9, VIOLA, 0.4, 0.2, 0.22, 0, -25.4, 0.6);
+  anelloDecor(telefono ? 12 : 18, 2.9, VIOLA, 1.25, 0.2, 0.22, 0, -25.4, 0.6);
 
   aggiornatori.push((t) => {
     for (const k of nodi) {
       const onda = 1 + Math.sin(t * 1.8 - k.i * 0.9) * 0.7 * movimento;
-      k.n.material.emissiveIntensity = 1.4 + onda;
+      k.n.material.emissiveIntensity = 0.75 + onda * 0.3;
       k.n.scale.setScalar(1 + onda * 0.08);
-      k.anello.rotation.z = t * (0.4 + k.i * 0.1) * movimento;
+      /* anello sempre frontale alla camera: non diventa mai una riga */
+      k.anello.lookAt(camera.position);
+      k.anello.rotateZ(t * (0.4 + k.i * 0.1) * movimento);
       k.anello.scale.setScalar(1 + Math.sin(t * 1.2 + k.i) * 0.1 * movimento);
       const a = t * 0.7 * movimento + k.i * 1.4;
       k.voxel.position.set(Math.cos(a) * 0.8, k.y + Math.sin(a * 2) * 0.1, Math.sin(a) * 0.8);
@@ -1016,15 +1122,15 @@ function costruisciChi() {
     mVetro(0xd8c9ff, 0.9)
   );
   g.add(nodo);
-  const cuore = sfera(0.3, mEmi(VIOLA, 1.9), 0, 0, 0, 20);
+  const cuore = sfera(0.3, mEmi(VIOLA, 1.0), 0, 0, 0, 20);
   g.add(cuore);
-  g.add(anelloVoxel(telefono ? 18 : 34, 1.9, CIANO, 0.5, 0.2, 0.3));
+  g.add(anelloVoxel(telefono ? 18 : 34, 1.9, CIANO, 1.15, 0.2, 0.3));
   scena.add(g);
 
   aggiornatori.push((t, dt) => {
     nodo.rotation.y += dt * 0.25 * movimento;
     nodo.rotation.x += dt * 0.12 * movimento;
-    cuore.material.emissiveIntensity = 1.7 + Math.sin(t * 1.5) * 0.6 * movimento;
+    cuore.material.emissiveIntensity = 0.85 + Math.sin(t * 1.5) * 0.15 * movimento;
     g.position.y = -28 + Math.sin(t * 0.5) * 0.15 * movimento;
   });
 }
@@ -1033,8 +1139,10 @@ function costruisciChi() {
 /* Mappatura sezioni (p = avanzamento scroll reale 0..1):
    hero 0-0.09 · servizi 0.09-0.41 · progetti 0.41-0.77 ·
    metodo 0.77-0.93 · chi 0.93-0.99 · contatti 0.99-1.
-   dx = frazione di mezza larghezza per tenere il soggetto nella
-   metà destra dello schermo (solo su schermi larghi, aspect > 1.1). */
+   Nei servizi la camera scende dritta e lenta, guarda il centro colonna
+   (x = 0) e gli oggetti restano nei margini laterali.
+   dx = frazione di mezza larghezza per spostare il soggetto a destra
+   (solo hero/contatti e solo su schermi larghi, aspect > 1.1). */
 
 function costruisciPercorso() {
   const V = THREE.Vector3;
@@ -1044,16 +1152,18 @@ function costruisciPercorso() {
   CHIAVI.push({ p: 0.0, pos: new V(0, 0.5, 9.0), look: new V(0, 0.1, 0), dx: 0.26 });
   CHIAVI.push({ p: 0.09, pos: new V(0.4, -0.2, 7.8), look: new V(0, -0.6, -1.4), dx: 0.26 });
 
-  /* servizi: la camera passa davanti ai 6 oggetti in ordine */
+  /* servizi: discesa verticale, x quasi fisso (max 0.5), look sul centro */
   for (let i = 0; i < POS_SERVIZI.length; i++) {
     const o = POS_SERVIZI[i];
     CHIAVI.push({
       p: 0.1 + i * 0.052,
-      pos: new V(o[0] * 0.3, o[1] + 0.55, o[2] + 5.6),
-      look: new V(o[0], o[1], o[2]),
-      dx: 0.28
+      pos: new V(Math.sin(i * 0.8) * 0.5, o[1] + 0.7, o[2] + 9.8),
+      look: new V(0, o[1] - 0.15, o[2] - 0.4),
+      dx: 0
     });
   }
+  /* raccordo morbido servizi → progetti */
+  CHIAVI.push({ p: 0.385, pos: new V(0.2, -16.6, 3.2), look: new V(0, -17.6, -6.4), dx: 0 });
 
   /* progetti: discesa tra particelle e anelli di voxel */
   CHIAVI.push({ p: 0.41, pos: new V(0, -18.2, 4.6), look: new V(0, -19.6, -6), dx: 0 });
@@ -1071,30 +1181,57 @@ function costruisciPercorso() {
   CHIAVI.push({ p: 0.975, pos: new V(0, 0.7, 14.2), look: new V(0, 0.1, 0), dx: 0.26 });
   CHIAVI.push({ p: 0.99, pos: new V(0, 1.0, 15.6), look: new V(0, 0.15, 0), dx: 0.26 });
   CHIAVI.push({ p: 1.0, pos: new V(0, 1.3, 17.2), look: new V(0, 0.2, 0), dx: 0.26 });
+
+  /* curve centripete: transizioni continue, nessuno scatto tra le sezioni */
+  try {
+    curvaPos = new THREE.CatmullRomCurve3(
+      CHIAVI.map((k) => k.pos.clone()),
+      false,
+      'centripetal',
+      0.5
+    );
+    curvaLook = new THREE.CatmullRomCurve3(
+      CHIAVI.map((k) => k.look.clone()),
+      false,
+      'centripetal',
+      0.5
+    );
+  } catch (errore) {
+    curvaPos = null;
+    curvaLook = null;
+  }
 }
 
 function campionePercorso(p, pos, look) {
   const k = CHIAVI;
-  if (!k.length) return;
+  const n = k.length;
+  if (!n) return;
   if (p <= k[0].p) {
     pos.copy(k[0].pos);
     look.copy(k[0].look);
     dxCampionato = k[0].dx || 0;
     return;
   }
-  for (let i = 0; i < k.length - 1; i++) {
+  for (let i = 0; i < n - 1; i++) {
     const a = k[i];
     const b = k[i + 1];
-    if (p <= b.p) {
-      const u = (p - a.p) / Math.max(1e-6, b.p - a.p);
-      const s = u * u * (3 - 2 * u);
-      pos.lerpVectors(a.pos, b.pos, s);
-      look.lerpVectors(a.look, b.look, s);
-      dxCampionato = (a.dx || 0) + ((b.dx || 0) - (a.dx || 0)) * s;
+    if (p <= b.p || i === n - 2) {
+      const u = Math.min(1, Math.max(0, (p - a.p) / Math.max(1e-6, b.p - a.p)));
+      if (curvaPos && curvaLook && n > 2) {
+        const t = (i + u) / (n - 1);
+        curvaPos.getPoint(t, pos);
+        curvaLook.getPoint(t, look);
+      } else {
+        const s = u * u * (3 - 2 * u);
+        pos.lerpVectors(a.pos, b.pos, s);
+        look.lerpVectors(a.look, b.look, s);
+      }
+      const s2 = u * u * (3 - 2 * u);
+      dxCampionato = (a.dx || 0) + ((b.dx || 0) - (a.dx || 0)) * s2;
       return;
     }
   }
-  const ultimo = k[k.length - 1];
+  const ultimo = k[n - 1];
   pos.copy(ultimo.pos);
   look.copy(ultimo.look);
   dxCampionato = ultimo.dx || 0;
@@ -1136,7 +1273,24 @@ function applicaCamera(dt) {
 
   camera.position.set(camPos.x + px * 0.75, camPos.y + py * 0.45 + respiro, camPos.z);
   camera.lookAt(camLook.x - scarto + px * 0.28, camLook.y + py * 0.18, camLook.z);
+  camera.updateMatrixWorld();
 
+  /* key che segue la camera: la faccia vista è sempre illuminata */
+  if (luceKey) {
+    luceKey.position.set(
+      camera.position.x + 3,
+      camera.position.y + 5,
+      camera.position.z + 6
+    );
+    luceKey.target.position.copy(camLook);
+    luceKey.target.updateMatrixWorld();
+  }
+  /* rim viola da dietro e sopra: stacca il contorno dal fondo nero */
+  if (luceRim) {
+    luceRim.position.set(camLook.x - 3.5, camLook.y + 5.5, camLook.z - 7.5);
+    luceRim.target.position.copy(camLook);
+    luceRim.target.updateMatrixWorld();
+  }
   if (luceCiano && luceViola) {
     luceCiano.position.set(camLook.x + 4.2, camLook.y + 3.6, camLook.z + 5.2);
     luceViola.position.set(camLook.x - 4.6, camLook.y - 2.6, camLook.z + 3.6);
@@ -1166,14 +1320,17 @@ function aggiornaServizi(dt) {
     );
     s.gruppo.scale.setScalar(s.scala * (1 + 0.14 * e));
 
+    /* solo oscillazioni: nessun giro completo, il retro non appare di colpo */
     if (s.spin) s.gruppo.rotation.y = tempo * 0.22 * movimento + s.fase;
-    else s.gruppo.rotation.y = Math.sin(tempo * 0.3 + s.fase) * 0.3 * movimento;
+    else s.gruppo.rotation.y = Math.sin(tempo * 0.3 + s.fase) * s.ampiezza * movimento;
     s.gruppo.rotation.x = Math.sin(tempo * 0.23 + s.fase) * 0.07 * movimento;
 
     s.alone.visible = e > 0.01;
     if (s.alone.visible) {
-      s.alone.material.opacity = e * 0.7;
-      s.alone.rotation.z = tempo * 0.3;
+      s.alone.material.opacity = e * 0.6;
+      /* sempre rivolto alla camera: mai una riga orizzontale */
+      s.alone.lookAt(camera.position);
+      s.alone.rotateZ(tempo * 0.3);
       s.alone.scale.setScalar(1 + (1 - e) * 0.15);
     }
 
@@ -1181,7 +1338,8 @@ function aggiornaServizi(dt) {
       s.ePrecedente = e;
       for (const r of s.materiali) {
         r.m.emissive.copy(r.colore).lerp(accento, e * 0.5);
-        r.m.emissiveIntensity = r.intensita + e * 1.2;
+        /* tetto 1.0: il bloom non deve far esplodere gli oggetti */
+        r.m.emissiveIntensity = Math.min(1.0, r.intensita + e * 0.35);
       }
     }
   }
@@ -1207,8 +1365,8 @@ function passo() {
   if (Math.abs(scrollObiettivo - scrollAttuale) < 0.00005) scrollAttuale = scrollObiettivo;
 
   for (let i = 0; i < aggiornatori.length; i++) aggiornatori[i](tempo, dt);
-  const inMovimento = aggiornaServizi(dt);
   applicaCamera(dt);
+  const inMovimento = aggiornaServizi(dt);
 
   if (ridotto) {
     const scrollFermo = Math.abs(scrollObiettivo - scrollAttuale) < 0.0004;
@@ -1247,6 +1405,7 @@ function ridimensiona() {
   /* su schermi stretti il logo resta centrato, più piccolo e più tenue */
   logoTenue = largo ? 0.6 : 0.4;
   if (gruppoLogo) gruppoLogo.scale.setScalar(largo ? 0.9 : 1);
+  aggiornaPosizioniServizi();
   if (composer) {
     composer.setPixelRatio(ratio);
     composer.setSize(w, h);
