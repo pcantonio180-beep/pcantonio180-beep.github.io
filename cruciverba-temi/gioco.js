@@ -139,10 +139,13 @@ function size(){if(!pz||!$('gioco').classList.contains('on'))return;const r=$('w
   const fit=Math.floor(Math.min((r.width-12-(pz.W-1))/pz.W,(r.height-12-(pz.H-1))/pz.H));
   const c=Math.round(Math.max(12,Math.min(64,Math.max(big?28:22,Math.min(56,fit))*zoom)));
   const b=$('board');b.style.setProperty('--c',c+'px');b.classList.toggle('tiny',c<20);
-  $('zoom').hidden=!big}
+  $('zoom').hidden=!big;
+  // se si scorre, un po' di spazio sotto: le ultime caselle non restano dietro ai tasti + e −
+  b.style.marginBottom=big&&(b.offsetWidth+4>r.width||b.offsetHeight+4>r.height)?'60px':''}
 function seeCur(){const el=$('board').querySelector('.cell.cur');if(!el)return;const w=$('wrap'),e=el.getBoundingClientRect(),r=w.getBoundingClientRect(),m=14;
   if(e.left<r.left+m)w.scrollLeft-=r.left+m-e.left;else if(e.right>r.right-m)w.scrollLeft+=e.right-r.right+m;
-  if(e.top<r.top+m)w.scrollTop-=r.top+m-e.top;else if(e.bottom>r.bottom-m)w.scrollTop+=e.bottom-r.bottom+m}
+  if(e.top<r.top+m)w.scrollTop-=r.top+m-e.top;else if(e.bottom>r.bottom-m)w.scrollTop+=e.bottom-r.bottom+m;
+  if(!$('zoom').hidden){const a=el.getBoundingClientRect(),z=$('zoom').getBoundingClientRect();if(a.right>z.left-4&&a.bottom>z.top-4)w.scrollTop+=a.bottom-z.top+8}}
 
 const wordCells=wi=>{const w=pz.words[wi];return[...w.w].map((_,i)=>(w.y+(w.d==='v'?i:0))*pz.W+w.x+(w.d==='h'?i:0))};
 const curWi=()=>{const c=cw[sel.i];if(c[sel.d]==null)sel.d=sel.d==='h'?'v':'h';return c[sel.d]};

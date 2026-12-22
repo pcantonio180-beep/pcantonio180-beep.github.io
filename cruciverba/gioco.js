@@ -55,12 +55,12 @@ function clue2(s,R,avoid,fresh){
   return{cat:'e',clue:`${t[Math.floor(R()*t.length)]} «${cap(c[1])}»`}}
 
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// parole per livello: 3 al livello 1, poi sempre di più fino a 100 (dal livello 108).
-// Dal livello 108 la difficoltà non cresce più: i livelli vanno avanti (1000 e oltre) tutti così.
-const CFG={f:3,m2:.5,wa:3,wb:1.5,cap:20,age:4,sz:.15,ar:.4,sq:40,maxL:108};
-function params(L){L=Math.min(L,CFG.maxL);const n=L<=20?3+Math.floor((L-1)/2):Math.min(100,L-8);
+// parole per livello: 3 al livello 1, poi sempre di più: 100 al livello 108, poi una in più ogni due livelli fino a 150
+// (dal livello 208). Da lì la difficoltà non cresce più: i livelli vanno avanti (1000 e oltre) tutti così.
+const CFG={f:3,m2:.5,wa:3,wb:1.5,cap:20,age:4,sz:.15,ar:.4,sq:40,maxL:208};
+function params(L){L=Math.min(L,CFG.maxL);const n=L<=20?3+Math.floor((L-1)/2):L<=108?L-8:100+Math.floor((L-108)/2);
   // difficoltà al massimo 3: le definizioni di livello 4 erano troppo difficili (17/12/2026)
-  return{tier:L<=6?1:L<=20?2:3,n,dim:Math.max(5,Math.min(32,Math.ceil(Math.sqrt(n)*CFG.f)))}}
+  return{tier:L<=6?1:L<=20?2:3,n,dim:Math.max(5,Math.min(37,Math.ceil(Math.sqrt(n)*CFG.f)))}}
 
 // prima le parole mai uscite, poi quelle uscite da più tempo: così non si ripetono da un livello all'altro
 // (anche dopo centinaia di livelli torna prima la parola che manca da più tempo)
@@ -182,10 +182,13 @@ function size(){if(!pz||!$('gioco').classList.contains('on'))return;const r=$('w
   const fit=Math.floor(Math.min((r.width-12-(pz.W-1))/pz.W,(r.height-12-(pz.H-1))/pz.H));
   const c=Math.round(Math.max(12,Math.min(64,Math.max(big?28:22,Math.min(56,fit))*zoom)));
   const b=$('board');b.style.setProperty('--c',c+'px');b.classList.toggle('tiny',c<20);
-  $('zoom').hidden=!big}
+  $('zoom').hidden=!big;
+  // se si scorre, un po' di spazio sotto: le ultime caselle non restano dietro ai tasti + e −
+  b.style.marginBottom=big&&(b.offsetWidth+4>r.width||b.offsetHeight+4>r.height)?'60px':''}
 function seeCur(){const el=$('board').querySelector('.cell.cur');if(!el)return;const w=$('wrap'),e=el.getBoundingClientRect(),r=w.getBoundingClientRect(),m=14;
   if(e.left<r.left+m)w.scrollLeft-=r.left+m-e.left;else if(e.right>r.right-m)w.scrollLeft+=e.right-r.right+m;
-  if(e.top<r.top+m)w.scrollTop-=r.top+m-e.top;else if(e.bottom>r.bottom-m)w.scrollTop+=e.bottom-r.bottom+m}
+  if(e.top<r.top+m)w.scrollTop-=r.top+m-e.top;else if(e.bottom>r.bottom-m)w.scrollTop+=e.bottom-r.bottom+m;
+  if(!$('zoom').hidden){const a=el.getBoundingClientRect(),z=$('zoom').getBoundingClientRect();if(a.right>z.left-4&&a.bottom>z.top-4)w.scrollTop+=a.bottom-z.top+8}}
 
 const wordCells=wi=>{const w=pz.words[wi];return[...w.w].map((_,i)=>(w.y+(w.d==='v'?i:0))*pz.W+w.x+(w.d==='h'?i:0))};
 const curWi=()=>{const c=cw[sel.i];if(c[sel.d]==null)sel.d=sel.d==='h'?'v':'h';return c[sel.d]};
