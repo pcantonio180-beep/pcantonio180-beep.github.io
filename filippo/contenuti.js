@@ -1,22 +1,9 @@
-/* TESTI DA CAMBIARE A MANO.
-   Antonio: qui dentro ci sono la dedica, i buoni e le frasi. Cambia solo le parole tra le virgolette.
+/* FRASI E DOMANDE DA CAMBIARE A MANO: solo le parole tra le virgolette.
+   Dedica, buoni e storia stanno in chi-filippo.js e chi-peter.js. Filippo diventa il nome del piccione.
    Il link è pubblico: niente cognomi e niente nomi di professori. */
 'use strict';
 
-const DEDICA = {
-  titolo: 'Per Lorenzo',
-  testo: 'Questo è Filippo. È gonfio, è gasato e da oggi è un problema tuo. Dagli da mangiare, fallo allenare e non fargli perdere aura.',
-  firma: 'Antonio',
-};
-
-/* Ogni buono si sblocca quando Lorenzo ha guadagnato in tutto quell'aura. */
-const BUONI = [
-  { id: 'caffe',   aura: 400,   titolo: 'Un caffè da Nonna Bar',      nota: 'Paga Antonio. Il cornetto è a parte.' },
-  { id: 'panino',  aura: 1500,  titolo: 'Un panino',                  nota: 'Vale come colazione o come pranzo.' },
-  { id: 'appunti', aura: 3500,  titolo: 'Appunti di una lezione',     nota: 'A scelta tua, anche il giorno prima del compito.' },
-  { id: 'pizza',   aura: 7000,  titolo: 'Una pizza insieme',          nota: 'Filippo resta a casa.' },
-  { id: 'jolly',   aura: 14000, titolo: 'Buono jolly',                nota: 'Chiedi una cosa ad Antonio. Non può dire di no (quasi).' },
-];
+const DEDICA = CHI.dedica, BUONI = CHI.buoni;
 
 /* Frasi che Filippo dice quando lo tocchi. Molte arrivano dalle lezioni. */
 const FRASI = {
@@ -33,6 +20,9 @@ const FRASI = {
     'Secondo me è più basalto.',
     'Due minuti ancora, ragazzi.',
     'Raga, senti a me adesso.',
+    'Vieni alla cattedra, dice. E chi si muove.',
+    'Ho studiato. Le briciole.',
+    'Posso andare in bagno? Torno a giugno.',
   ],
   contento: ['Gasa.', 'Sto troppo gasato, fra.', 'Aura più mille.', 'Guarda che petto.', 'Vai vai vai.', 'Non sono grasso. Sono gonfio.'],
   triste: ['Mi sto sgonfiando.', 'Aura meno mille.', 'Neanche un cornetto?', 'Non gasa.'],
@@ -44,10 +34,13 @@ const FRASI = {
   scoppio: ['Nooo, l’aura!', 'Mi sono sgonfiato davanti a tutti.', 'Fai finta di niente.'],
   scarico: ['Sono scarico. Serve un caffè.'],
   pieno: ['Un altro panino e non passo dalla porta.', 'Basta, rotolo.'],
+  solletico: ['Smettila, fra!', 'Fa il solletico!', 'Ahahah, basta!'],
+  viaggio: ['Il mondo è grande. Però il bar è qui.', 'Mi hanno fatto una foto. Forse due.', 'All’estero le briciole hanno un altro nome.'],
+  quartiere: ['Qui mi conoscono tutti.', 'Oggi c’è il sole. Oppure sono io.', 'Se qualcuno chiede, io non c’ero.', 'Sento odore di graffa.'],
   tornato: ['Oh, sei tornato. Ti stavo quasi per sostituire.', 'Dove stavi? Ho perso il petto.'],
 };
 
-const FRASI_NONNA_BAR = ['Mangia, che sei sciupato.', 'Il secondo panino è il pranzo.', 'Oggi il cornetto è caldo.', 'Ma quanto sei gonfio, bello di nonna.', 'La gassosa gasa.', 'Si paga in aura, eh.'];
+const FRASI_NONNA_BAR = ['Mangia, che sei sciupato.', 'Il secondo panino è il pranzo.', 'Oggi il cornetto è caldo.', 'Ma quanto sei gonfio, bello di nonna.', 'La gassosa gasa.', 'Si paga in aura, eh.', 'Tua madre ti ha visto. Mangia.', 'Questo l’ho fatto stamattina. Verso ieri.', 'Il piatto del giorno costa la metà.', 'Vuoi un sacchettino per il viaggio?'];
 
 const FRASI_NONNA_SCIENZE = {
   inizio: ['Domandina!', 'Vieni alla cattedra, Filippo.', 'Vediamo se hai studiato.'],

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Peter</title>
+  <meta name="description" content="Un piccione gonfio da crescere.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1d2440">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Peter">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icona-180.png">
+  <link rel="icon" type="image/png" href="icona-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fredoka-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<div id="app" data-schermo="casa">
+
+  <header class="testata">
+    <div class="aura-conto"><strong id="aura">0</strong><span>aura</span></div>
+    <div class="livello"><b id="livello"></b><i class="barra"><i id="livello-barra"></i></i></div>
+    <button class="tondo" id="apri-impostazioni" aria-label="Impostazioni">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="schermo" id="casa" aria-label="Casa di Peter">
+      <svg id="scena" viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cielo1)"/><stop offset="1" stop-color="var(--cielo2)"/></linearGradient></defs>
+        <rect width="390" height="700" fill="url(#cielo)"/>
+        <g class="stelle" fill="#fff"><circle cx="40" cy="190" r="1.6"/><circle cx="96" cy="250" r="1.2"/><circle cx="150" cy="170" r="1.8"/><circle cx="222" cy="215" r="1.2"/><circle cx="286" cy="160" r="1.6"/><circle cx="350" cy="236" r="1.8"/><circle cx="318" cy="300" r="1.2"/><circle cx="62" cy="330" r="1.4"/></g>
+        <circle class="astro" cx="330" cy="292" r="26" fill="var(--astro)"/>
+        <g class="nuvole" fill="#fff"><path d="M30 270a18 18 0 0 1 30-13a24 24 0 0 1 44 7a14 14 0 0 1 4 27H34a14 14 0 0 1-4-21Z"/><path d="M242 372a13 13 0 0 1 22-9a18 18 0 0 1 33 5a10 10 0 0 1 3 20h-55a10 10 0 0 1-3-16Z"/></g>
+        <path fill="var(--monte)" d="M-10 560C50 545 92 500 128 446C140 428 152 430 160 440C168 448 176 448 184 438C204 412 220 408 234 428C270 484 320 540 400 556V600H-10Z"/>
+        <path fill="var(--mare)" d="M-10 552H400V640H-10Z"/>
+        <path fill="var(--case)" d="M-10 700V590H22V570H58V604H84V580H128V612H150V596H172V700ZM400 700V584H372V604H340V572H300V600H276V618H250V700Z"/>
+        <path fill="var(--case)" d="M150 700V622Q200 606 250 622V700Z"/>
+        <g fill="var(--luci)"><path d="M30 582h7v9h-7ZM44 582h7v9h-7ZM94 592h7v9h-7ZM110 592h7v9h-7ZM308 584h7v9h-7ZM322 584h7v9h-7ZM380 600h7v9h-7ZM30 606h7v9h-7Z"/></g>
+        <path stroke="var(--case)" stroke-width="3" fill="none" d="M40 570V542M32 548H48M34 555H46M318 572V538M308 546H328"/>
+      </svg>
+      <div class="misure" id="misure"></div>
+      <button class="filippo" id="tocca-filippo" aria-label="Tocca Peter"><svg id="filippo"></svg></button>
+      <div class="nuvoletta" id="dice" role="status" hidden></div>
+      <div class="cornicione"></div>
+      <div class="facciata">
+        <button class="grosso gasa" id="b-gasa"><b>Gasa</b><small id="gasa-nota">Gonfialo a colpi</small></button>
+        <button class="grosso vai" id="b-vai" disabled><b>Vai</b><small id="vai-nota">Incassa l’aura</small></button>
+      </div>
+    </section>
+
+    <section class="schermo" id="bar" aria-label="Nonna Bar">
+      <div class="locale bar">
+        <div class="tenda" aria-hidden="true"></div>
+        <h1>Nonna Bar</h1>
+        <svg class="nonna" id="nonna-bar" aria-hidden="true"></svg>
+        <svg class="ospite" id="filippo-bar" aria-hidden="true"></svg>
+        <div class="nuvoletta" id="dice-bar" role="status" hidden></div>
+        <div class="bancone" aria-hidden="true"></div>
+      </div>
+      <div class="foglio"><div class="menu-bar" id="menu-bar"></div></div>
+    </section>
+
+    <section class="schermo" id="palestra" aria-label="Palestra">
+      <div class="foglio intero">
+        <div class="riga-titolo"><button class="tondo indietro" data-torna aria-label="Esci nel quartiere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M8 12h12"/></svg></button><h1>Palestra</h1></div>
+        <p class="sotto">Cinque avversari, dal molo al Maradona. Ogni incontro costa 20 di carica.</p>
+        <ol class="tabellone" id="tabellone"></ol>
+      </div>
+    </section>
+
+    <section class="schermo" id="scienze" aria-label="Nonna Scienze">
+      <div class="locale aula">
+        <div class="lavagna" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#dff3ea" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".5"><path d="M232 176L276 96L290 104L304 94L350 176ZM290 104V196M268 206Q290 188 312 206Q290 224 268 206"/><path d="M282 84Q276 66 290 58M298 82Q308 66 298 50"/><path d="M196 60h26M196 70h16"/></g></svg></div>
+        <button class="tondo indietro" data-torna aria-label="Esci nel quartiere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M8 12h12"/></svg></button>
+        <h1>Nonna Scienze</h1>
+        <svg class="nonna" id="nonna-scienze" aria-hidden="true"></svg>
+        <svg class="ospite" id="filippo-scienze" aria-hidden="true"></svg>
+        <div class="nuvoletta" id="dice-scienze" role="status" hidden></div>
+      </div>
+      <div class="foglio" id="interrogazione"></div>
+    </section>
+
+    <section class="schermo" id="quartiere" aria-label="Quartiere">
+      <div id="sfondo-strada" aria-hidden="true"></div>
+      <div id="strada"></div>
+      <div class="alto-strada">
+        <button class="stato-amico" id="stato-amico"></button>
+        <div class="vie" id="vie">
+          <button data-via-a="palestra">Palestra</button><button data-via-a="scienze">Scuola</button><button data-via-a="biliardo">Biliardo</button><button data-via-a="famiglia">Famiglia</button>
+        </div>
+      </div>
+      <div class="scheda-amico" id="scheda-amico" hidden></div>
+    </section>
+
+    <section class="schermo" id="biliardo" aria-label="Sala biliardo">
+      <div class="foglio intero">
+        <div class="riga-titolo"><button class="tondo indietro" data-torna aria-label="Esci nel quartiere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M8 12h12"/></svg></button><h1>Sala biliardo</h1></div>
+        <p class="sotto">Quattro rosse, quattro blu e la nera. Ogni partita costa 10 di carica.</p>
+        <ol class="tabellone" id="lista-biliardo"></ol>
+      </div>
+    </section>
+
+    <section class="schermo" id="famiglia" aria-label="Casa di mamma e papà">
+      <div class="locale salotto">
+        <svg class="stanza" viewBox="0 0 390 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="390" height="260" fill="#f2c9a8"/><path d="M0 0H390V200H0Z" fill="#f7d9bd"/><g fill="#efc6a2"><path d="M20 0h16v200H20ZM76 0h16v200H76ZM132 0h16v200h-16ZM188 0h16v200h-16ZM244 0h16v200h-16ZM300 0h16v200h-16ZM356 0h16v200h-16Z"/></g><rect x="0" y="196" width="390" height="8" fill="#a9713f"/><rect y="204" width="390" height="56" fill="#c98a5a"/><g transform="translate(150 58)"><rect width="90" height="74" rx="4" fill="#fff"/><rect x="7" y="7" width="76" height="60" fill="var(--cielo2)"/><path d="M7 60Q24 56 33 40Q37 35 41 40Q45 35 49 41Q60 57 83 60V67H7Z" fill="var(--monte)"/><path d="M45 7v60" stroke="#fff" stroke-width="5"/></g><g transform="translate(290 66) rotate(3)"><rect width="56" height="66" rx="3" fill="#8a5a34"/><rect x="6" y="6" width="44" height="54" fill="#fff6e4"/><path d="M28 18c9 0 13 14 13 22a13 13 0 0 1-26 0c0-8 4-22 13-22Z" fill="#e8d3b0"/></g><g transform="translate(40 74) rotate(-3)"><rect width="64" height="50" rx="3" fill="#8a5a34"/><rect x="6" y="6" width="52" height="38" fill="#7fc0ea"/><path d="M32 36c-9-8-13-12-13-16a6 6 0 0 1 13-2 6 6 0 0 1 13 2c0 4-4 8-13 16Z" fill="#ff5a7a"/></g><ellipse cx="195" cy="240" rx="170" ry="18" fill="#b5432f" opacity=".5"/></svg>
+        <button class="tondo indietro" data-torna aria-label="Esci nel quartiere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M8 12h12"/></svg></button>
+        <h1>Mamma e papà</h1>
+        <svg class="genitore" id="mamma" aria-hidden="true"></svg>
+        <svg class="genitore papa" id="papa" aria-hidden="true"></svg>
+        <svg class="figlio" id="figlio" aria-hidden="true"></svg>
+        <div class="nuvoletta" id="dice-famiglia" role="status" hidden></div>
+      </div>
+      <div class="foglio"><div class="azioni" id="azioni-famiglia"></div></div>
+    </section>
+
+    <section class="schermo" id="viaggi" aria-label="Viaggi">
+      <div class="foglio intero">
+        <div class="biglietto">
+          <svg id="viaggiatore" aria-hidden="true"></svg>
+          <div><small>Quando chiudi l’app parte per</small><b id="meta-nome"></b><button class="piena gialla" id="b-vola">Vola adesso</button><small>Adesso costa 35 di carica</small></div>
+        </div>
+        <div class="riga-album"><h1>Album</h1><span id="viaggi-conto"></span></div>
+        <div class="album" id="album"></div>
+      </div>
+    </section>
+
+    <section class="schermo" id="premi" aria-label="Premi">
+      <div class="foglio intero">
+        <div class="linguette" role="tablist">
+          <button role="tab" id="t-armadio" aria-controls="armadio" aria-selected="true">Armadio</button>
+          <button role="tab" id="t-buoni" aria-controls="buoni" aria-selected="false">Buoni</button>
+        </div>
+        <div id="armadio" role="tabpanel" aria-labelledby="t-armadio"></div>
+        <div id="buoni" role="tabpanel" aria-labelledby="t-buoni" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Sezioni">
+    <button data-vai="casa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg>Casa</button>
+    <button data-vai="quartiere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l5-3 5 3v11M13 20V5h8v15M2 20h20M6.500 12h3M6.500 16h3M16 9h2M16 13h2"/></svg>Quartiere</button>
+    <button data-vai="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1.500a2.500 2.500 0 0 1 0 5H17M9 3v3M13 3v3"/></svg>Bar</button>
+    <button data-vai="viaggi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>Viaggi</button>
+    <button data-vai="premi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7.500 5.800 8 4.200S11 3 12 7c1-4 3.500-4.400 4-2.800S15 7 12 7"/></svg>Premi</button>
+  </nav>
+
+  <section id="ring" hidden aria-label="Incontro">
+    <div class="ring-sfondo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="ring-testa">
+      <div class="vita"><b>Peter</b><i class="barra"><i id="vita-io"></i></i></div>
+      <button class="esci-ring" id="esci-ring" aria-label="Getta la spugna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="vita lui"><b id="nome-lui"></b><i class="barra"><i id="vita-lui"></i></i></div>
+    </div>
+    <div class="ring-campo" id="ring-campo">
+      <svg id="avversario" aria-hidden="true"></svg>
+      <div class="ring-scritta" id="ring-scritta" role="status"></div>
+      <svg class="guanto sx" id="guanto-sx" viewBox="0 0 150 230" aria-hidden="true"></svg>
+      <svg class="guanto dx" id="guanto-dx" viewBox="0 0 150 230" aria-hidden="true"></svg>
+    </div>
+    <div class="ring-comandi">
+      <button id="super" class="super" disabled>Colpo aura <span><i></i><i></i><i></i></span></button>
+      <button data-mossa="schivaS" class="schiva">Schiva<br>a sinistra</button>
+      <button data-mossa="schivaD" class="schiva">Schiva<br>a destra</button>
+      <button data-mossa="pugnoS" class="pugno">Sinistro</button>
+      <button data-mossa="pugnoD" class="pugno">Destro</button>
+    </div>
+  </section>
+
+  <section id="tavolo" hidden aria-label="Partita a biliardo">
+    <div class="bil-testa" id="bil-testa" data-turno="A">
+      <div class="giocatore"><svg id="bil-io" aria-hidden="true"></svg><div><b id="bil-nome-io"></b><span class="palle" id="bil-palle-io"></span></div></div>
+      <button class="esci-ring" id="esci-tavolo" aria-label="Lascia la partita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="giocatore lui"><svg id="bil-lui" aria-hidden="true"></svg><div><b id="bil-nome-lui"></b><span class="palle" id="bil-palle-lui"></span></div></div>
+    </div>
+    <div class="bil-campo">
+      <div class="bil-tela"><canvas id="panno" aria-label="Tavolo: trascina per mirare"></canvas></div>
+      <div class="forza" id="forza" role="slider" tabindex="0" aria-label="Forza del tiro: tira giù e lascia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical"><i class="forza-piena"></i><i class="forza-stecca"></i><span>Tira</span></div>
+    </div>
+    <div class="ring-scritta" id="bil-scritta" role="status"></div>
+    <div class="nuvoletta" id="dice-tavolo" role="status" hidden></div>
+  </section>
+
+  <section id="volo" hidden aria-label="In volo">
+    <i class="nube"></i><i class="nube"></i><i class="nube"></i><i class="nube"></i>
+    <svg class="volante-io" aria-hidden="true"></svg>
+  </section>
+
+  <section id="racconto" hidden aria-label="La storia di Peter"></section>
+
+  <div class="avviso" id="avviso" role="status" hidden></div>
+  <div class="velo" id="velo" hidden><div class="finestra" id="finestra" role="dialog" aria-modal="true"></div></div>
+
+  <section id="regalo" hidden aria-label="Regalo">
+    <div id="regalo-dentro"></div>
+  </section>
+</div>
+<script src="chi.js"></script>
+<script src="contenuti.js"></script>
+<script src="gente.js"></script>
+<script src="suoni.js"></script>
+<script src="piccione.js"></script>
+<script src="app.js"></script>
+<script src="boxe.js"></script>
+<script src="famiglia.js"></script>
+<script src="mondo.js"></script>
+<script src="biliardo-fisica.js"></script>
+<script src="biliardo.js"></script>
+<script src="quartiere.js"></script>
+<script src="incontri.js"></script>
+</body>
+</html>

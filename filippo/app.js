@@ -1,5 +1,6 @@
-/* Filippo: stato, casa, bar, scienze, premi. L'incontro di boxe sta in boxe.js.
-   Tutto resta sul telefono (localStorage): non parte niente verso internet. */
+/* Filippo: stato, casa, bar, scienze, premi. Il resto sta nei file con il suo nome (boxe, biliardo, quartiere, mondo...).
+   I progressi restano sul telefono (localStorage). L'unica cosa che parte verso internet sta in incontri.js:
+   dov'è il piccione e com'è vestito, per farlo vedere all'altro. Si spegne dalle impostazioni. */
 'use strict';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -11,7 +12,7 @@ const numero = (n) => Math.round(n).toLocaleString('it-IT', { useGrouping: 'alwa
 const mescola = (l) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- stato ---------- */
-const CHIAVE = 'filippo-lorenzo-v1';
+const CHIAVE = CHI.chiave, NOVITA = 2;   // NOVITA: da alzare quando c'è qualcosa da raccontare a chi ha già l'app
 const ORA = 3600000;
 const LIVELLI = [[0, 'Piccione da marciapiede'], [500, 'Piccione di piazza'], [2000, 'Piccione gasato'], [5000, 'Piccione con l’aura'], [12000, 'Leggenda del Maradona']];
 const VESTITI = [
@@ -20,20 +21,42 @@ const VESTITI = [
   { id: 'cappellino', nome: 'Cappellino', slot: ['testa'], prezzo: 700 },
   { id: 'maglia7', nome: 'Maglia numero 7', slot: ['busto'], prezzo: 900 },
   { id: 'maglia23', nome: 'Maglia numero 23', slot: ['busto'], prezzo: 900 },
+  { id: 'cravatta', nome: 'Cravatta di papà', slot: ['busto'], prezzo: 600 },
+  { id: 'perle', nome: 'Collana di perle', slot: ['collo'], prezzo: 1200 },
   { id: 'occhiali', nome: 'Occhiali dell’aura', slot: ['occhi'], come: 'Prendi almeno 8 da Nonna Scienze' },
+  { id: 'sciarpa', nome: 'Sciarpa della mamma', slot: ['collo'], come: 'Abbraccia la mamma in tre giorni diversi' },
+  { id: 'gilet', nome: 'Gilet da biliardo', slot: ['busto'], come: 'Batti Gennarino a biliardo' },
+  { id: 'baffi', nome: 'Baffi di papà', slot: ['becco'], come: 'Batti papà a biliardo' },
+  { id: 'capindietro', nome: 'Cappellino al contrario', slot: ['testa'], come: 'Cinque cuori con Gennarino' },
+  { id: 'toque', nome: 'Cappello da fornaio', slot: ['testa'], come: 'Cinque cuori con Ciro' },
+  { id: 'foulard', nome: 'Foulard di Zia Pina', slot: ['testa'], come: 'Cinque cuori con Zia Pina' },
+  { id: 'capitano', nome: 'Berretto da capitano', slot: ['testa'], come: 'Cinque cuori con Capitan Salsedine' },
+  { id: 'stelle', nome: 'Occhiali a stella', slot: ['occhi'], come: 'Cinque cuori con DJ Tubo' },
+  { id: 'coppola', nome: 'Coppola di Totò', slot: ['testa'], come: 'Cinque cuori con Totò Stecca' },
+  { id: 'bombetta', nome: 'Bombetta di Londra', slot: ['testa'], come: 'Vola a Londra' },
   { id: 'guantoni', nome: 'Guantoni argento', slot: ['ali'], come: 'Batti il Gabbiano del Molo' },
   { id: 'pantaloncini', nome: 'Pantaloncini del campione', slot: ['gambe'], come: 'Batti il Falco di Filadelfia' },
   { id: 'maschera', nome: 'Maschera del Cacciatore', slot: ['testa', 'occhi'], come: 'Batti il Cacciatore' },
   { id: 'lame', nome: 'Lame con le catene', slot: ['ali'], come: 'Batti il Gallo di Sparta' },
   { id: 'cintura', nome: 'Cintura del Maradona', slot: ['vita'], come: 'Batti l’Aquila del Maradona' },
+  { id: 'casco', nome: 'Casco lunare', slot: ['testa', 'occhi'], come: 'Vai sulla Luna' },
 ];
-const NUOVO = () => ({ v: 1, aperto: false, aura: 60, totale: 0, fame: 62, carica: 90, umore: 60, ultimo: Date.now(), presi: [], indosso: [], battuti: 0, usati: {}, visti: [], record: 0, votoMax: 0, sett: { suoni: true, musica: false, voce: true } });
+const NUOVO = () => ({
+  v: 1, novita: NOVITA, aperto: false, aura: 60, totale: 0, fame: 62, carica: 90, umore: 60, ultimo: Date.now(), presi: [], indosso: [], battuti: 0, usati: {}, visti: [], record: 0, votoMax: 0,
+  viaggi: { fatti: {}, meta: null }, famiglia: { abbraccio: '', abbracci: 0, parmigiana: '', consiglio: '', storia: false, corpo: [] },
+  biliardo: { battuti: 0, vinte: 0, perse: 0, visto: false }, amici: {}, amico: { ultimo: 0, petto: '', vestiti: [] },
+  sett: { suoni: true, musica: false, voce: true, ambiente: true, silenzioso: false, online: true },
+});
 
 function carica() {
   const base = NUOVO();
   try {
     const s = JSON.parse(localStorage.getItem(CHIAVE));
-    if (s && s.v === 1) return { ...base, ...s, sett: { ...base.sett, ...s.sett } };
+    if (s && s.v === 1) {
+      const tutto = { ...base, ...s, novita: s.novita || 1 };
+      for (const k of ['viaggi', 'famiglia', 'biliardo', 'amico', 'sett']) tutto[k] = { ...base[k], ...s[k] };
+      return tutto;
+    }
   } catch (e) { /* salvataggio rovinato: si riparte */ }
   return base;
 }
@@ -59,7 +82,7 @@ function daiAura(n, silenzio) {
   if (n > 0) S.totale += n;
   if (!silenzio) { volante((n > 0 ? '+' : '−') + numero(Math.abs(n)) + ' aura', n < 0); if (n > 0) riavvia($('.aura-conto'), 'su'); }
   if (livello() > prima) avvisa('Nuovo livello: ' + LIVELLI[livello()][1]);
-  if (BUONI.filter(buonoAperto).length > buoni) { avvisa('Hai sbloccato un buono di Antonio: guarda nei Premi'); }
+  if (BUONI.filter(buonoAperto).length > buoni) { avvisa(CHI.buonoNuovo); }
   salva(); mostraStato();
 }
 
@@ -96,32 +119,56 @@ function dici(dove, testo, chi, ms) {
 }
 function filippoDice(testo, ms) { dici('#dice', testo, F, ms); Suoni.parla(testo); }
 
-let chiudiFinestra = null;
+/* Cuori, briciole, stelle e zeta che escono da un piccione */
+const SPRUZZI = {
+  cuore: '<svg viewBox="0 0 24 24"><path d="M12 21C4 14 2 10 2 7a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 14Z" fill="#ff5a7a"/></svg>',
+  stella: '<svg viewBox="0 0 24 24"><path d="M12 1l3.200 7.200 7.800.8-5.900 5.200 1.700 7.700L12 17.900 5.200 21.900l1.700-7.700L1 9l7.800-.8Z" fill="#ffd23f"/></svg>',
+  zeta: 'Z', briciola: '',
+};
+function spruzza(el, tipo, n = 6) {
+  if (CALMO.matches || !el) return;
+  const r = el.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); if (!r.width) return;
+  const k = limita(r.width / 260, 0.45, 1), giu = tipo === 'briciola';
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.className = 'spruzzo ' + tipo; p.innerHTML = SPRUZZI[tipo];
+    p.style.left = r.left - a.left + r.width * (0.5 + caso(-0.13, 0.13) + (tipo === 'zeta' ? 0.16 : 0)) + 'px'; p.style.top = r.top - a.top + r.height * (giu ? 0.36 : 0.22) + 'px';
+    $('#app').append(p);
+    const x = (tipo === 'zeta' ? caso(20, 50) : caso(-95, 95)) * k, y = (giu ? caso(-45, -10) : caso(-130, -50)) * k, z = caso(0.7, 1.15) * k, g = tipo === 'zeta' ? 12 : caso(-160, 160);
+    p.animate(giu
+      ? [{ transform: 'none' }, { transform: `translate(${x * 0.6}px,${y}px) rotate(${g}deg)`, offset: 0.3, easing: 'ease-in' }, { transform: `translate(${x}px,${150 * k}px) rotate(${g * 3}deg)`, opacity: 0.9 }]
+      : [{ transform: 'scale(.2)', opacity: 0 }, { transform: `translate(${x * 0.6}px,${y * 0.6}px) scale(${z}) rotate(${g / 9}deg)`, opacity: 1, offset: 0.3 }, { transform: `translate(${x}px,${y * 1.5}px) scale(${z * 0.8}) rotate(${g / 5}deg)`, opacity: 0 }],
+    { duration: tipo === 'zeta' ? 2200 : caso(650, 1150), delay: tipo === 'zeta' ? 0 : i * 28, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
+  }
+}
+
+let chiudiFinestra = null, siChiude = true;
 function finestra(html, { chiudibile = true } = {}) {
   const f = $('#finestra'), prima = document.activeElement;
-  f.innerHTML = html; $('#velo').hidden = false;
-  chiudiFinestra = () => { $('#velo').hidden = true; f.innerHTML = ''; chiudiFinestra = null; prima?.focus?.({ preventScroll: true }); };
+  f.className = 'finestra'; f.innerHTML = html; f.scrollTop = 0; $('#velo').hidden = false; siChiude = chiudibile; vivi.finestra = [];
+  chiudiFinestra = () => { $('#velo').hidden = true; f.innerHTML = ''; vivi.finestra = []; chiudiFinestra = null; prima?.focus?.({ preventScroll: true }); if (oreFuori) setTimeout(rientro, 300); };
   $('#velo').onclick = (e) => { if (chiudibile && e.target.id === 'velo') chiudiFinestra?.(); };
   $$('[data-chiudi]', f).forEach((b) => b.addEventListener('click', () => chiudiFinestra?.()));
   f.querySelector('button')?.focus({ preventScroll: true });
   return f;
 }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudiFinestra?.(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && siChiude) chiudiFinestra?.(); });
 
 /* Un solo ciclo per tutti i disegni che si muovono; si ferma quando l'app è nascosta */
-const vivi = { casa: [], bar: [], scienze: [], ring: [], regalo: [] };
+const vivi = { casa: [], bar: [], scienze: [], ring: [], regalo: [], quartiere: [], famiglia: [], viaggi: [], biliardo: [], tavolo: [], volo: [], racconto: [], finestra: [] };
 let scena = 'casa', adesso = 0;
 const aOgniFotogramma = {};
 function ciclo(t) {
   const dt = Math.min(0.04, (t - adesso) / 1000 || 0.016); adesso = t;
   aOgniFotogramma[scena]?.(dt);
   for (const p of vivi[scena] || []) p.tick(dt);
+  for (const p of vivi.finestra) p.tick(dt);
   requestAnimationFrame(ciclo);
 }
 
 /* ---------- casa ---------- */
 const F = new Piccione($('#filippo'), { g: 0.2, vestiti: S.indosso });
 vivi.casa.push(F);
+F.atterra = (u) => { if (u > 0.35) Suoni.suona('atterra'); };
 const notte = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };
 
 function gonfioBase() { return 0.04 + S.umore / 100 * 0.3 + Math.max(0, S.fame - 90) / 40 * 0.42; }
@@ -131,7 +178,7 @@ function umoreBase() {
   return S.umore > 72 ? 'felice' : S.umore < 28 ? 'triste' : 'neutro';
 }
 let sveglioFino = 0;
-function riposa() { F.set({ tg: gonfioBase(), trosso: 0, trema: 0, taura: 0, tsx: 10, tdx: 10, ty: 0, tinc: 0, testa: 0 }); F.imposta(umoreBase()); }
+function riposa() { F.set({ tg: gonfioBase(), trosso: 0, trema: 0, taura: 0, tsx: 10, tdx: 10, ty: 0, tinc: 0, testa: 0, tgx: 0, tgy: 0, tbec: 0, tvola: 0, tcam: 0, tx: 0 }); F.imposta(umoreBase()); }
 
 function mostraStato() {
   $('#aura').textContent = numero(S.aura);
@@ -144,6 +191,26 @@ function mostraStato() {
 }
 
 function cielo() { const h = new Date().getHours(); $('#app').dataset.cielo = h < 5 || h >= 20 ? 'notte' : h < 8 ? 'alba' : h < 17 ? 'giorno' : 'sera'; }
+
+/* Quando non fa niente, fa qualcosa: becca, si guarda intorno, saltella, si aggiusta una piuma */
+let ozio = 3, guardaDito = 0;
+aOgniFotogramma.casa = (dt) => {
+  if (guardaDito > 0 && (guardaDito -= dt) <= 0) F.guarda(0);
+  if (G.colpi || G.inVolo) { ozio = 3; return; }
+  if ((ozio -= dt) > 0) return;
+  if (umoreBase() === 'sonno') { spruzza($('#tocca-filippo'), 'zeta', 1); F.schiaccia(0.06); ozio = 2.4; return; }
+  ozio = caso(2.4, 5.5); const q = Math.random(), poi = (ms, f) => setTimeout(() => { if (!G.colpi && !G.inVolo) f(); }, ms);
+  if (q < 0.3) { const v = caso(0.5, 1) * (Math.random() < 0.5 ? -1 : 1); F.guarda(v, caso(-0.6, 0.6)); poi(1300, () => F.guarda(0)); }
+  else if (q < 0.55) [0, 260, 560].forEach((t, i) => { poi(t, () => { F.set({ tbec: 1 }); if (i < 2) setTimeout(() => Suoni.suona('becca'), 90); }); poi(t + 130, () => F.set({ tbec: 0 })); });
+  else if (q < 0.7) { F.salta(330); poi(420, () => F.salta(260)); }
+  else if (q < 0.82) { F.set({ tvola: 1 }); Suoni.suona('ala', 4); poi(520, () => F.set({ tvola: 0 })); }
+  else if (q < 0.92) { const v = Math.random() < 0.5 ? -1 : 1; F.set({ testa: v * 24, tgx: v, tgy: 1 }); F.schiaccia(0.15); poi(900, () => F.set({ testa: 0, tgx: 0, tgy: 0 })); }
+  else { F.set({ tcam: 1, tx: 26 }); poi(500, () => F.set({ tx: -22 })); poi(1100, () => F.set({ tx: 0 })); poi(1500, () => F.set({ tcam: 0 })); }
+};
+for (const n of ['pointerdown', 'pointermove']) $('#casa').addEventListener(n, (e) => {
+  if (umoreBase() === 'sonno') return;
+  const r = $('#tocca-filippo').getBoundingClientRect(); guardaDito = 1.6; F.guarda(limita((e.clientX - r.left - r.width / 2) / (r.width * 0.4), -1, 1), limita((e.clientY - r.top - r.height * 0.3) / (r.height * 0.4), -1, 1));
+});
 
 /* Gasa: ogni colpo lo gonfia e fa salire l'aura in ballo. Vai la incassa. Se esageri vola via. */
 const G = { colpi: 0, limite: 0, inVolo: false, valore: 0 };
@@ -177,7 +244,7 @@ function vai() {
   const v = G.valore; azzeraGasa(); G.inVolo = true;
   S.umore = limita(S.umore + 7, 0, 100);
   const nuovo = v > S.record; S.record = Math.max(v, S.record);
-  F.imposta('gasato'); F.set({ taura: 1, tsx: 118, tdx: 118, trosso: 0, trema: 0, ty: -16 }); F.schiaccia(-0.5);
+  F.imposta('gasato'); F.set({ taura: 1, tsx: 118, tdx: 118, trosso: 0, trema: 0 }); F.salta(620); spruzza($('#tocca-filippo'), 'stella', Math.min(16, 5 + Math.round(v / 12)));
   Suoni.suona('aura'); daiAura(v); piume(8);
   filippoDice(pesca(FRASI.vai));
   if (nuovo && v > 60) avvisa('Record di Filippo: ' + numero(v) + ' aura in un colpo');
@@ -203,17 +270,21 @@ function piume(n) {
     p.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${caso(-300, 300)}deg)`, opacity: 1, offset: 0.35, easing: 'ease-in' }, { transform: `translate(${x * 1.3}px,${y + 260}px) rotate(${caso(-700, 700)}deg)`, opacity: 0 }], { duration: caso(1300, 2100), easing: 'cubic-bezier(.1,.8,.4,1)' }).onfinish = () => p.remove();
   }
 }
-let carezze = 0, ultimaFrase = '';
+let carezze = 0, ultimaFrase = '', tocchi = [];
 function toccaFilippo() {
   if (G.inVolo || G.colpi) return;
   const dormiva = umoreBase() === 'sonno';
   if (dormiva && carezze++ % 3 < 2) { filippoDice(pesca(FRASI.notte)); F.schiaccia(0.15); return; }
-  sveglioFino = Date.now() + 45000;
+  sveglioFino = Date.now() + 45000; tocchi = [...tocchi.filter((t) => Date.now() - t < 2200), Date.now()];
+  if (tocchi.length > 3) {   // tanti tocchi di fila: è solletico
+    tocchi = []; S.umore = limita(S.umore + 3, 0, 100); salva(); mostraStato(); riposa(); F.imposta('felice'); F.salta(420); F.set({ tsx: 80, tdx: 80, tinc: 9 }); setTimeout(() => { if (!G.colpi && !G.inVolo) riposa(); }, 700);
+    Suoni.suona('risata'); spruzza($('#tocca-filippo'), 'cuore', 6); dici('#dice', pesca(FRASI.solletico), F); return;
+  }
   S.umore = limita(S.umore + 1.5, 0, 100); salva(); mostraStato(); riposa();
   F.schiaccia(0.4); F.set({ tsx: 40, tdx: 40, sguardo: caso(-1, 1) }); setTimeout(() => { if (!G.colpi && !G.inVolo) F.set({ tsx: 10, tdx: 10 }); }, 260);
-  const lista = S.fame < 18 ? FRASI.fame : S.umore < 28 ? FRASI.triste : Math.random() < 0.6 ? FRASI.classe : FRASI.contento;
+  const lista = S.fame < 18 ? FRASI.fame : S.umore < 28 ? FRASI.triste : pesca([FRASI.classe, FRASI.classe, FRASI.classe, FRASI.contento, FRASI.quartiere, Object.keys(S.viaggi.fatti).length ? FRASI.viaggio : FRASI.contento]);
   let f; do f = pesca(lista); while (f === ultimaFrase && lista.length > 1);
-  ultimaFrase = f; Suoni.suona('tuba'); setTimeout(() => filippoDice(f), 420);
+  ultimaFrase = f; Suoni.suona('verso'); setTimeout(() => filippoDice(f), 300);
 }
 
 /* sul telefono si risponde al primo contatto, con la tastiera al clic */
@@ -228,39 +299,44 @@ $('#tocca-filippo').addEventListener('click', toccaFilippo);
 const NB = new Piccione($('#nonna-bar'), { g: 0.34, vestiti: ['nonnaBar', 'grembiule'], colori: { corpo: '#b9a1ac', scuro: '#8c7380', pancia: '#d9c8cf', testa: '#a08793', collo1: '#c98aa0', collo2: '#8c7380', occhio: '#6fc3b0' } });
 const FB = new Piccione($('#filippo-bar'), { g: 0.2, vestiti: S.indosso });
 vivi.bar.push(NB, FB);
-const CIBI = [
-  { id: 'briciole', nome: 'Briciole', nota: 'Gratis, sempre', prezzo: 0, fame: 7, carica: 0, umore: 0, svg: '<path d="M8 34l6-5 7 4-3 6-8 1zM24 38l5-6 7 3-1 6-8 2zM19 25l5-4 5 3-3 5-6 1zM36 27l5-3 4 4-4 4-5-1z" fill="#d99a4e"/>' },
-  { id: 'caffe', nome: 'Caffè', nota: 'Carica +25', prezzo: 35, fame: 0, carica: 25, umore: 3, svg: '<ellipse cx="22" cy="42" rx="20" ry="5" fill="#d3daea"/><path d="M8 20h28v9a14 14 0 0 1-28 0z" fill="#f4f1ea" stroke="#c9b99b" stroke-width="2"/><path d="M36 23h3a5 5 0 0 1 0 11h-5" fill="none" stroke="#c9b99b" stroke-width="3"/><ellipse cx="22" cy="20" rx="14" ry="4" fill="#4a2410"/><path d="M17 13q-3-4 0-8M26 13q-3-4 0-8" stroke="#a9b2c8" stroke-width="2.500" fill="none" stroke-linecap="round"/>' },
-  { id: 'cornetto', nome: 'Cornetto', nota: 'Pancia +18', prezzo: 40, fame: 18, carica: 5, umore: 5, svg: '<path d="M4 34C6 14 40 14 42 34C36 26 30 27 28 32H18C16 27 10 26 4 34Z" fill="#e39a3b"/><path d="M12 24l5 8M20 19l1 13M34 24l-5 8M27 19l-2 13" stroke="#b26c1c" stroke-width="2.500" stroke-linecap="round"/>' },
-  { id: 'panino1', nome: 'Primo panino', nota: 'È la colazione', prezzo: 60, fame: 30, carica: 8, umore: 5, svg: '<path d="M5 22C6 8 40 8 41 22Z" fill="#dc9440"/><path d="M4 24h38l-4 5-5-3-5 4-6-4-6 4-6-4-5 3z" fill="#4faf4a"/><path d="M5 29h36v4H5z" fill="#ef7f86"/><path d="M5 34h36c0 6-3 8-7 8H12c-4 0-7-2-7-8Z" fill="#c97f2e"/>' },
-  { id: 'panino2', nome: 'Secondo panino', nota: 'È il pranzo', prezzo: 60, fame: 34, carica: 8, umore: 5, svg: '<path d="M5 20C6 6 40 6 41 20Z" fill="#c97f2e"/><path d="M5 21h36v4H5z" fill="#ffd84d"/><path d="M5 26h36v5H5z" fill="#8f3f2a"/><path d="M4 31h38l-4 4H8z" fill="#4faf4a"/><path d="M5 35h36c0 5-3 7-7 7H12c-4 0-7-2-7-7Z" fill="#b56c22"/><g fill="#fff3d6"><circle cx="16" cy="13" r="1.500"/><circle cx="24" cy="11" r="1.500"/><circle cx="31" cy="14" r="1.500"/></g>' },
-  { id: 'gassosa', nome: 'Gassosa', nota: 'Gasa e basta', prezzo: 80, fame: 4, carica: 40, umore: 12, svg: '<path d="M18 4h10v7l4 8v22a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V19l4-8z" fill="#9fdcf2"/><path d="M14 23h18v12H14z" fill="#d3372c"/><path d="M17 1h12v5H17z" fill="#ffd23f"/><g fill="#fff"><circle cx="19" cy="17" r="1.600"/><circle cx="26" cy="14" r="1.600"/><circle cx="24" cy="39" r="1.600"/></g>' },
-  { id: 'graffa', nome: 'Graffa', nota: 'Umore +20', prezzo: 90, fame: 16, carica: 5, umore: 20, svg: '<circle cx="23" cy="24" r="13" fill="none" stroke="#d98b38" stroke-width="12"/><g fill="#fff"><circle cx="12" cy="17" r="1.500"/><circle cx="20" cy="9" r="1.500"/><circle cx="32" cy="13" r="1.500"/><circle cx="37" cy="24" r="1.500"/><circle cx="31" cy="35" r="1.500"/><circle cx="18" cy="37" r="1.500"/><circle cx="10" cy="28" r="1.500"/></g>' },
-  { id: 'pizza', nome: 'Pizza a portafoglio', nota: 'Pancia +45', prezzo: 120, fame: 45, carica: 10, umore: 12, svg: '<path d="M6 12Q24 2 42 12L25 44Z" fill="#e0a04a"/><path d="M10 15Q24 8 38 15L25 40Z" fill="#d3372c"/><circle cx="20" cy="19" r="4" fill="#fff"/><circle cx="29" cy="22" r="4" fill="#fff"/><circle cx="24" cy="30" r="3" fill="#fff"/><path d="M24 14q5-1 6 3-5 1-6-3Z" fill="#3b8f3a"/>' },
-];
+const prezzoDi = (c) => (c.id === piattoDelGiorno() ? Math.round(c.prezzo / 2) : c.prezzo);
 function disegnaBar() {
-  $('#menu-bar').innerHTML = CIBI.map((c) => `<button class="voce${c.prezzo > S.aura ? ' cara' : ''}" data-cibo="${c.id}"><svg viewBox="0 0 46 46" aria-hidden="true">${c.svg}</svg><span><b>${c.nome}</b><small>${c.nota}</small><span class="prezzo">${c.prezzo ? c.prezzo + ' aura' : 'Gratis'}</span></span></button>`).join('');
+  const giorno = CIBI.find((c) => c.id === piattoDelGiorno());
+  const voce = (c, oggi) => { const p = prezzoDi(c); return `<button class="voce${oggi ? ' oggi' : ''}" data-cibo="${c.id}"><svg viewBox="0 0 46 46" aria-hidden="true">${c.svg}</svg><span><b>${c.nome}</b><small>${c.nota}</small><span class="prezzo">${oggi ? `<s>${c.prezzo}</s> ` : ''}${p ? p + ' aura' : 'Gratis'}</span></span></button>`; };
+  $('#menu-bar').innerHTML = `<h2>Piatto del giorno, metà prezzo</h2>${voce(giorno, true)}` + ['Colazione', 'Salato', 'Dolci', 'Da bere'].map((t) => `<h2>${t}</h2><div class="griglia">${CIBI.filter((c) => c.tipo === t && c !== giorno).map((c) => voce(c)).join('')}</div>`).join('');
+  prezziBar();
 }
+function prezziBar() { $$('[data-cibo]', $('#menu-bar')).forEach((b) => b.classList.toggle('cara', prezzoDi(CIBI.find((c) => c.id === b.dataset.cibo)) > S.aura)); }
 let mangiando = false;
-function nonnaBarDice(t) { $('#dice-bar').classList.remove('suo'); dici('#dice-bar', t, NB); Suoni.parla(t, { tono: 1.15, velocita: 0.95 }); }
+function nonnaBarDice(t) { $('#dice-bar').classList.remove('suo'); dici('#dice-bar', t, NB); Suoni.parla(t, { tono: 1.15, velocita: 0.95, gola: 0.88 }); }
+function alBarDice(t, voce = true) { $('#dice-bar').classList.add('suo'); dici('#dice-bar', t, FB); if (voce) Suoni.parla(t); }
 $('#menu-bar').addEventListener('click', (e) => {
   const b = e.target.closest('[data-cibo]'); if (!b || mangiando) return;
-  const c = CIBI.find((x) => x.id === b.dataset.cibo);
-  if (c.prezzo > S.aura) { Suoni.suona('sbagliato'); nonnaBarDice('Ti manca aura. Vai a casa e gasa.'); return; }
-  if (c.fame > 5 && S.fame > 122) { Suoni.suona('sbagliato'); $('#dice-bar').classList.add('suo'); const f = pesca(FRASI.pieno); dici('#dice-bar', f, FB); Suoni.parla(f); return; }
+  const c = CIBI.find((x) => x.id === b.dataset.cibo), prezzo = prezzoDi(c);
+  if (prezzo > S.aura) { Suoni.suona('sbagliato'); nonnaBarDice('Ti manca aura. Vai a casa e gasa.'); return; }
+  if (c.fame > 5 && S.fame > 122) { Suoni.suona('sbagliato'); FB.imposta('spavento'); alBarDice(pesca(FRASI.pieno)); return; }
   mangiando = true;
-  S.aura -= c.prezzo; mostraStato(); disegnaBar(); Suoni.suona(c.prezzo ? 'soldi' : 'tocco');
-  NB.set({ tdx: 95 }); setTimeout(() => NB.set({ tdx: 10 }), 300);
+  S.aura -= prezzo; S.fame = limita(S.fame + c.fame, 0, 130); S.carica = limita(S.carica + c.carica, 0, 100); S.umore = limita(S.umore + c.umore, 0, 100); salva(); prezziBar();
+  $('#aura').textContent = numero(S.aura); Suoni.suona(prezzo ? 'soldi' : 'tocco');
+  NB.set({ tdx: 95, tgx: 0.8 }); setTimeout(() => NB.set({ tdx: 10, tgx: 0 }), 300);
   const v = document.createElement('div'); v.className = 'volo-cibo'; v.innerHTML = `<svg viewBox="0 0 46 46">${c.svg}</svg>`; $('.bar').append(v);
-  FB.set({ apri: 1 }); FB.imposta('felice');
+  FB.set({ apri: 1, tgx: -0.6 }); FB.imposta('felice');
+  const inizio = CALMO.matches ? 60 : 540, ritmo = 250, ospite = $('#filippo-bar');
+  for (let i = 0; i < 3; i++) {   // tre morsi, o tre sorsi
+    setTimeout(() => {
+      FB.set({ apri: 0.1 }); FB.schiaccia(0.28); if (!c.beve) Suoni.suona('morso', c.duro); else if (!i) Suoni.suona('sorso');
+      if (c.beve) v.firstElementChild.style.transform = `rotate(${-20 - i * 22}deg)`; else { spruzza(ospite, 'briciola', 4); v.firstElementChild.style.clipPath = `inset(0 0 0 ${(i + 1) * 34}%)`; }
+      setTimeout(() => FB.set({ apri: i < 2 ? 0.9 : 0 }), ritmo * 0.5);
+    }, inizio + i * ritmo);
+  }
   setTimeout(() => {
-    v.remove(); Suoni.suona('gulp'); FB.set({ apri: 0 }); FB.schiaccia(0.6);
-    S.fame = limita(S.fame + c.fame, 0, 130); S.carica = limita(S.carica + c.carica, 0, 100); S.umore = limita(S.umore + c.umore, 0, 100); salva(); mostraStato();
+    v.remove(); mostraStato(); FB.set({ apri: 0, tgx: 0 }); FB.schiaccia(0.6); if (!c.beve) Suoni.suona('gulp');
     if (c.id === 'gassosa') { Suoni.suona('gonfia', 9); FB.set({ tg: 0.95, taura: 0.7 }); FB.imposta('gasato'); }
+    else if (c.id === 'limonata') { FB.set({ tg: 0.8 }); setTimeout(() => { Suoni.suona('rutto'); FB.set({ tg: gonfioBase() }); FB.salta(300); alBarDice('Burp. Scusate.', false); }, 420); }
     else FB.set({ tg: gonfioBase() + 0.14 });
     setTimeout(() => { FB.set({ tg: gonfioBase(), taura: 0 }); FB.imposta(S.fame > 100 ? 'gasato' : 'felice'); mangiando = false; }, c.id === 'gassosa' ? 1300 : 420);
-    if (Math.random() < 0.55) nonnaBarDice(c.id === 'panino2' ? 'Il secondo panino è il pranzo.' : pesca(FRASI_NONNA_BAR));
-  }, CALMO.matches ? 60 : 540);
+    if (c.id !== 'limonata' && Math.random() < 0.5) nonnaBarDice(c.id === 'panino2' ? 'Il secondo panino è il pranzo.' : pesca(FRASI_NONNA_BAR));
+  }, inizio + 3 * ritmo);
 });
 
 /* ---------- scienze ---------- */
@@ -268,11 +344,15 @@ const NS2 = new Piccione($('#nonna-scienze'), { g: 0.16, vestiti: ['nonnaScienze
 const FS = new Piccione($('#filippo-scienze'), { g: 0.2, vestiti: S.indosso });
 vivi.scienze.push(NS2, FS);
 const Q = { lista: [], i: 0, esiti: [] };
-function profDice(t) { dici('#dice-scienze', t, NS2, 2600); Suoni.parla(t, { tono: 0.95, velocita: 1 }); }
+function profDice(t) { dici('#dice-scienze', t, NS2, 2600); Suoni.parla(t, { tono: 0.95, velocita: 1, gola: 0.95 }); }
 function inizioScienze() {
-  Q.lista = []; FS.set({ tg: gonfioBase() }); FS.imposta('neutro');
+  Q.lista = []; FS.set({ tg: gonfioBase(), tx: 0, tgx: 0, taura: 0 }); FS.imposta('neutro');
   $('#interrogazione').innerHTML = `<h1>Interrogazione</h1><p class="sotto">Cinque domande su rocce, vulcani e terremoti. Ogni risposta giusta fa gonfiare Filippo e vale aura.${S.votoMax ? ` Voto migliore: ${S.votoMax}.` : ''}</p><button class="piena" id="b-interroga">Vai alla cattedra</button>`;
-  $('#b-interroga').onclick = () => { Q.lista = mescola(DOMANDE).slice(0, 5); Q.i = 0; Q.esiti = []; profDice(pesca(FRASI_NONNA_SCIENZE.inizio)); domanda(); };
+  $('#b-interroga').onclick = () => {   // «Vieni alla cattedra», e lui ci va piano
+    $('#b-interroga').disabled = true; Q.lista = mescola(DOMANDE).slice(0, 5); Q.i = 0; Q.esiti = []; profDice('Vieni alla cattedra, Filippo.');
+    FS.imposta('spavento'); FS.set({ tcam: 1, tgx: -0.7, tx: -46, tg: -0.02 }); Suoni.suona('passo'); for (let i = 1; i < 5; i++) setTimeout(() => Suoni.suona('passo'), i * 230);
+    setTimeout(() => { FS.set({ tcam: 0, tgx: -0.4, tg: gonfioBase() }); FS.imposta('neutro'); domanda(); }, 1250);
+  };
 }
 function domanda() {
   const d = Q.lista[Q.i], box = $('#interrogazione');
@@ -285,7 +365,7 @@ function domanda() {
     if (!ok) b.classList.add('no');
     Suoni.suona(ok ? 'giusto' : 'sbagliato');
     const g = Q.esiti.filter(Boolean).length;
-    FS.set({ tg: 0.1 + g * 0.17, taura: ok ? 0.45 : 0 }); FS.schiaccia(ok ? -0.4 : 0.5); FS.imposta(ok ? 'gasato' : 'triste');
+    FS.set({ tg: 0.1 + g * 0.17, taura: ok ? 0.45 : 0 }); if (ok) { FS.salta(360); spruzza($('#filippo-scienze'), 'stella', 5); } else FS.schiaccia(0.5); FS.imposta(ok ? 'gasato' : 'triste');
     if (!ok) { NS2.set({ tdx: 120 }); setTimeout(() => NS2.set({ tdx: 10 }), 350); }
     profDice(pesca(ok ? FRASI_NONNA_SCIENZE.giusta : FRASI_NONNA_SCIENZE.sbagliata));
     $('#poi').innerHTML = `<p class="perche">${d.p}</p><button class="piena">${Q.i < 4 ? 'Prossima domanda' : 'Sentiamo il voto'}</button>`;
@@ -299,9 +379,9 @@ function voto() {
   const stanca = S.registro.n > 3, premio = Math.round([0, 10, 30, 90, 160, 260][g] * (stanca ? 0.25 : 1));   // dalla quarta del giorno vale meno
   S.votoMax = Math.max(S.votoMax, v); S.umore = limita(S.umore + (v >= 6 ? 8 : -4), 8, 100);
   FS.imposta(v >= 6 ? 'gasato' : 'triste'); FS.set({ tg: v >= 6 ? 0.95 : -0.05, taura: v >= 8 ? 0.9 : 0 });
-  $('#interrogazione').innerHTML = `<div class="voto"><strong>${v}</strong><p>${v === 10 ? 'Dieci. Nonna Scienze si è tolta gli occhiali.' : v >= 6 ? 'Promosso. Filippo lo racconterà a tutti.' : 'Filippo dice che la domanda non era nel programma.'}${stanca ? ' Oggi però ti ha già interrogato tre volte: vale un quarto dell’aura.' : ''}</p></div><button class="piena" id="b-ancora">Un’altra interrogazione</button><button class="vuota" id="b-casa">Torna a casa</button>`;
-  $('#b-ancora').onclick = inizioScienze; $('#b-casa').onclick = () => vaiA('casa');
-  if (premio) { Suoni.suona('aura'); daiAura(premio); } else { salva(); mostraStato(); }
+  $('#interrogazione').innerHTML = `<div class="voto"><strong>${v}</strong><p>${v === 10 ? 'Dieci. Nonna Scienze si è tolta gli occhiali.' : v >= 6 ? 'Promosso. Filippo lo racconterà a tutti.' : 'Filippo dice che la domanda non era nel programma.'}${stanca ? ' Oggi però ti ha già interrogato tre volte: vale un quarto dell’aura.' : ''}</p></div><button class="piena" id="b-ancora">Un’altra interrogazione</button><button class="vuota" id="b-casa">Esci nel quartiere</button>`;
+  $('#b-ancora').onclick = inizioScienze; $('#b-casa').onclick = () => vaiA('quartiere');
+  if (premio) { Suoni.suona('aura'); if (v >= 8) setTimeout(() => Suoni.suona('applauso'), 500); daiAura(premio); } else { salva(); mostraStato(); }
   if (v >= 8 && prendi('occhiali')) avvisa('Nuovo nell’armadio: Occhiali dell’aura');
 }
 
@@ -336,8 +416,8 @@ function disegnaBuoni() {
 }
 $('#buoni').addEventListener('click', (e) => {
   const b = BUONI.find((x) => x.id === e.target.closest('[data-buono]')?.dataset.buono); if (!b) return;
-  const f = finestra(`<h2>${b.titolo}</h2><p>Strappalo solo davanti ad Antonio: una volta usato non torna indietro.</p><button class="piena gialla" id="strappa">Strappa il buono</button><button class="vuota" data-chiudi>Lo tengo da parte</button>`);
-  $('#strappa', f).onclick = () => { S.usati[b.id] = Date.now(); salva(); chiudiFinestra(); disegnaBuoni(); Suoni.suona('aura'); avvisa('Buono usato: ora tocca ad Antonio'); };
+  const f = finestra(`<h2>${b.titolo}</h2><p>${CHI.buonoAvviso}</p><button class="piena gialla" id="strappa">Strappa il buono</button><button class="vuota" data-chiudi>Lo tengo da parte</button>`);
+  $('#strappa', f).onclick = () => { S.usati[b.id] = Date.now(); salva(); chiudiFinestra(); disegnaBuoni(); Suoni.suona('aura'); avvisa(CHI.buonoUsato); };
 });
 function linguetta(id) {
   for (const l of ['armadio', 'buoni']) { $('#t-' + l).setAttribute('aria-selected', l === id); $('#' + l).hidden = l !== id; }
@@ -348,30 +428,64 @@ function linguetta(id) {
 $('#t-armadio').onclick = () => linguetta('armadio'); $('#t-buoni').onclick = () => linguetta('buoni');
 
 /* ---------- giro tra le schermate ---------- */
+const DENTRO = ['palestra', 'scienze', 'biliardo', 'famiglia'];   // posti del quartiere: nel menu resta acceso Quartiere
+const SUONI_POSTO = { casa: ['casa', 'rap'], premi: ['casa', 'rap'], bar: ['bar', 'mandolino'], quartiere: ['quartiere', 'mandolino'], famiglia: ['casa', 'mandolino'], viaggi: ['viaggi', 'mandolino'], biliardo: ['biliardo', 'sala'] };
+let toccato = false;
+function suoniPosto() { const [amb, base] = SUONI_POSTO[$('#app').dataset.schermo] || ['', 'rap']; Suoni.ambiente(amb); if (toccato) Suoni.musica(S.sett.musica, base); }
 function vaiA(id) {
   if (G.colpi && id !== 'casa') vai();
+  const da = $('#app').dataset.schermo, acceso = DENTRO.includes(id) ? 'quartiere' : id;
   scena = id; $('#app').dataset.schermo = id;
-  $$('nav button').forEach((b) => { if (b.dataset.vai === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $$('nav button').forEach((b) => { if (b.dataset.vai === acceso) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  suoniPosto();
   if (id === 'casa' && !G.inVolo) riposa();
-  if (id === 'bar') { disegnaBar(); FB.set({ tg: gonfioBase() }); FB.imposta('felice'); setTimeout(() => scena === 'bar' && nonnaBarDice(S.fame < 30 ? FRASI_NONNA_BAR[0] : pesca(FRASI_NONNA_BAR)), 250); }
+  if (id === 'bar') { disegnaBar(); FB.set({ tg: gonfioBase() }); FB.imposta('felice'); setTimeout(() => scena === 'bar' && !mangiando && nonnaBarDice(S.fame < 30 ? FRASI_NONNA_BAR[0] : pesca(FRASI_NONNA_BAR)), 250); }
   if (id === 'scienze' && (!Q.lista.length || Q.i >= 5)) inizioScienze();
   if (id === 'palestra') Boxe.tabellone();
+  if (id === 'biliardo') Biliardo.tabellone();
+  if (id === 'famiglia') Famiglia.entra();
+  if (id === 'viaggi') Mondo.disegna();
+  if (id === 'quartiere') Quartiere.entra(da);
   if (id === 'premi') linguetta(BUONI.some((b) => buonoAperto(b) && !S.visti.includes(b.id)) ? 'buoni' : 'armadio');
+  if (oreFuori) setTimeout(rientro, 300);
 }
 $$('nav button').forEach((b) => b.addEventListener('click', () => { Suoni.suona('tocco'); vaiA(b.dataset.vai); }));
+$$('[data-torna]').forEach((b) => b.addEventListener('click', () => { Suoni.suona('porta'); vaiA('quartiere'); }));
+
+/* Se è stato via almeno un'ora ha girato il mondo: le cartoline aspettano un momento libero */
+let oreFuori = 0;
+function rientro(ore = 0) {
+  if (ore >= 1 && S.aperto) oreFuori = Math.max(ore, oreFuori);
+  if (!oreFuori || !$('#velo').hidden || G.colpi || ['ring', 'tavolo', 'racconto', 'regalo', 'volo'].includes(scena)) return false;
+  const o = oreFuori; oreFuori = 0; return Mondo.tornato(o);
+}
 
 /* ---------- impostazioni ---------- */
+let installa = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installa = e; });
 $('#apri-impostazioni').addEventListener('click', () => {
-  const riga = (k, n) => `<button class="scelta" role="switch" aria-checked="${S.sett[k]}" data-sett="${k}">${n}<i></i></button>`;
-  const f = finestra(`<h2>Impostazioni</h2>${riga('suoni', 'Suoni')}${riga('musica', 'Base rap')}${riga('voce', 'Voce di Filippo')}<button class="vuota" id="rivedi">Rileggi la dedica</button><button class="piena" data-chiudi>Fatto</button>`);
+  const riga = (k, n, nota = '') => `<button class="scelta" role="switch" aria-checked="${S.sett[k]}" data-sett="${k}"><span>${n}${nota ? `<small>${nota}</small>` : ''}</span><i></i></button>`;
+  const f = finestra(`<h2>Impostazioni</h2>${riga('suoni', 'Suoni')}${riga('ambiente', 'Rumori del posto')}${riga('musica', 'Musica')}${riga('voce', 'Voce', 'Se è spenta parlano in piccionese')}${suIphone ? riga('silenzioso', 'Suona anche in silenzioso') : ''}${riga('online', `Farsi vedere da ${CHI.nomeAmico}`, 'Manda solo dov’è Filippo e com’è vestito')}<div class="due"><button class="vuota" id="rivedi">La dedica</button><button class="vuota" id="ristoria">La storia</button></div>${installa ? '<button class="vuota" id="installa">Mettilo tra le app</button>' : ''}<button class="piena" data-chiudi>Fatto</button>`);
   $$('[data-sett]', f).forEach((b) => b.addEventListener('click', () => {
-    const k = b.dataset.sett; S.sett[k] = !S.sett[k]; b.setAttribute('aria-checked', S.sett[k]); salva(); Object.assign(Suoni.vuole, S.sett);
-    if (k === 'musica') Suoni.musica(S.sett.musica);
+    const k = b.dataset.sett; if (k === 'online' && S.sett.online) Incontri.esci();
+    S.sett[k] = !S.sett[k]; b.setAttribute('aria-checked', S.sett[k]); salva(); Object.assign(Suoni.vuole, S.sett);
+    if (k === 'musica' || k === 'suoni' || k === 'ambiente') suoniPosto();
+    if (k === 'silenzioso') Suoni.sessione();
+    if (k === 'online') { Incontri.subito(); Quartiere.aggiornaAmico(); }
     if (k === 'voce' && !S.sett.voce) window.speechSynthesis?.cancel();
     Suoni.suona('tocco');
   }));
   $('#rivedi', f).onclick = () => { chiudiFinestra(); dedica(); };
+  $('#ristoria', f).onclick = () => { chiudiFinestra(); Famiglia.storia(); };
+  if (installa) $('#installa', f).onclick = () => { installa.prompt(); installa = null; chiudiFinestra(); };
 });
+
+/* Una volta sola, a chi aveva già l'app */
+function novita(dopo) {
+  S.novita = NOVITA; salva();
+  const f = finestra(`<h2>Filippo è cresciuto</h2><ul class="elenco"><li><b>Il quartiere</b>Sei piccioni con cui fare amicizia.</li><li><b>${CHI.mamma.nome} e ${CHI.papa.nome}</b>E la storia di come è nato.</li><li><b>Sala biliardo</b>Si gioca contro tutto il quartiere.</li><li><b>Il giro del mondo</b>Chiudi l’app: lui parte e torna con una cartolina.</li><li><b>${CHI.nomeAmico}, il piccione di ${CHI.padroneAmico}</b>Se siete in giro insieme vi vedete in piazza. L’app manda solo dov’è Filippo e com’è vestito. Si spegne dalle impostazioni.</li></ul><button class="piena" id="andiamo">Andiamo nel quartiere</button>`, { chiudibile: false });
+  $('#andiamo', f).onclick = () => { chiudiFinestra(); vaiA('quartiere'); dopo?.(); };
+}
 
 /* ---------- apertura del regalo ---------- */
 const PACCO = '<svg class="pacco" viewBox="0 0 250 250" aria-hidden="true"><ellipse cx="125" cy="230" rx="104" ry="12" fill="#0b4f3e" opacity=".5"/><path d="M28 92h194v132H28z" fill="#d9a15c"/><path d="M28 92h194v18H28z" fill="#b97f3e"/><path d="M18 62h214v38H18z" fill="#e8b571"/><path d="M106 62h38v162h-38z" fill="#ff5a4e"/><path d="M125 62C94 62 66 44 78 24S120 26 125 62C130 26 160 6 172 24S156 62 125 62Z" fill="#ff5a4e"/><path d="M125 60C108 54 88 44 92 34S118 38 125 60C132 38 154 24 158 34S142 54 125 60Z" fill="#c4372d"/><g fill="#5b3a17"><circle cx="58" cy="146" r="8"/><circle cx="80" cy="166" r="8"/><circle cx="56" cy="184" r="8"/><circle cx="194" cy="146" r="8"/><circle cx="170" cy="166" r="8"/><circle cx="192" cy="184" r="8"/></g></svg>';
@@ -411,14 +525,16 @@ function dedica(prima) {
 
 /* ---------- avvio ---------- */
 Object.assign(Suoni.vuole, S.sett);
-const via = passaTempo(); cielo(); salva(); mostraStato();
-document.addEventListener('pointerdown', () => { Suoni.apri(); Suoni.musica(S.sett.musica); }, { once: true });
-setInterval(() => { passaTempo(); cielo(); mostraStato(); salva(); if (scena === 'casa' && !G.colpi && !G.inVolo) riposa(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.colpi) vai(); S.ultimo = Date.now(); salva(); } else { passaTempo(); cielo(); mostraStato(); } });
+const oreVia = passaTempo(); cielo(); salva(); mostraStato();
+document.addEventListener('pointerdown', () => { Suoni.apri(); if (!toccato) { toccato = true; suoniPosto(); } });
+function giroOrologio() { if (document.hidden) return; const ore = passaTempo(); cielo(); mostraStato(); salva(); if (scena === 'casa' && !G.colpi && !G.inVolo) riposa(); rientro(ore); }
+setInterval(giroOrologio, 30000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.colpi) vai(); if (S.aperto) Mondo.scegliMeta(); S.ultimo = Date.now(); salva(); } else giroOrologio(); });
 window.addEventListener('load', () => {
   vaiA('casa'); requestAnimationFrame(ciclo);
   if (!S.aperto) apertura();
-  else if (via > 20) setTimeout(() => filippoDice(pesca(FRASI.tornato)), 700);
+  else if (S.novita < NOVITA) novita(() => rientro(oreVia));
+  else { rientro(oreVia); setTimeout(Incontri.subito, 1200); }
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.PROVA) navigator.serviceWorker.register('sw.js').catch(() => {});
     navigator.storage?.persist?.().catch(() => {});
